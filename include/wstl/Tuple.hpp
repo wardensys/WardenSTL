@@ -280,8 +280,8 @@ namespace wstl {
         
         /// @brief Templated assignment operator - assigns with potentially different types
         /// @param other Tuple to assign from
-        template<typename UHead, typename... UTail, EnableIfType<sizeof...(Tail) == sizeof...(UTail) && 
-        Conjunction<IsAssignable<Head&, const UHead&>, IsAssignable<Tail&, const UTail&>...>::Value, int> = 0>
+        template<typename UHead, typename... UTail, WSTL_REQUIRES(sizeof...(Tail) == sizeof...(UTail) && 
+        Conjunction<IsAssignable<Head&, const UHead&>, IsAssignable<Tail&, const UTail&>...>::Value)>
         __WSTL_CONSTEXPR14__ Tuple& operator=(const Tuple<UHead, UTail...>& other) {
             m_Head = other.m_Head;
             m_Tail = other.m_Tail;
@@ -292,8 +292,8 @@ namespace wstl {
         /// @brief Templated move assignment operator - assigns using move semantics 
         /// with potentially different types
         /// @param other Tuple to move from
-        template<typename UHead, typename... UTail, EnableIfType<sizeof...(Tail) == sizeof...(UTail) && 
-        Conjunction<IsAssignable<Head&, UHead>, IsAssignable<Tail&, UTail>...>::Value, int> = 0>
+        template<typename UHead, typename... UTail, WSTL_REQUIRES(sizeof...(Tail) == sizeof...(UTail) && 
+        Conjunction<IsAssignable<Head&, UHead>, IsAssignable<Tail&, UTail>...>::Value)>
         __WSTL_CONSTEXPR14__ Tuple& operator=(Tuple<UHead, UTail...>&& other) __WSTL_NOEXCEPT__ {
             m_Head = Forward<UHead>(other.m_Head);
             m_Tail = Forward<Tuple<UTail...>>(other.m_Tail);
@@ -302,8 +302,8 @@ namespace wstl {
         
         /// @brief Assignment operator - assigns from pair 
         /// @param pair Pair to assign from
-        template<typename E1, typename E2, EnableIfType<sizeof...(Tail) == 1 && IsAssignable<const Head&, const E1&>::Value &&
-        IsAssignable<AddConstType<AddLValueReferenceType<typename __private::__TupleTailFirst<Tail...>::Type>>, const E2&>::Value, int> = 0>
+        template<typename E1, typename E2, WSTL_REQUIRES(sizeof...(Tail) == 1 && IsAssignable<const Head&, const E1&>::Value &&
+        IsAssignable<AddConstType<AddLValueReferenceType<typename __private::__TupleTailFirst<Tail...>::Type>>, const E2&>::Value)>
         __WSTL_CONSTEXPR14__ Tuple& operator=(const Pair<E1, E2>& pair) {
             m_Head = pair.First;
             m_Tail.m_Head = pair.Second;
@@ -312,8 +312,8 @@ namespace wstl {
         
         /// @brief Move assignment operator - assigns from pair using move semantics
         /// @param pair Pair to move from
-        template<typename E1, typename E2, EnableIfType<sizeof...(Tail) == 1 && IsAssignable<Head&, E1&>::Value &&
-        IsAssignable<AddLValueReferenceType<typename __private::__TupleTailFirst<Tail...>::Type>, E2&>::Value, int> = 0>
+        template<typename E1, typename E2, WSTL_REQUIRES(sizeof...(Tail) == 1 && IsAssignable<Head&, E1&>::Value &&
+        IsAssignable<AddLValueReferenceType<typename __private::__TupleTailFirst<Tail...>::Type>, E2&>::Value)>
         __WSTL_CONSTEXPR14__ Tuple& operator=(Pair<E1, E2>&& pair) {
             m_Head = Forward<E1>(pair.First);
             m_Tail.m_Head = Forward<E2>(pair.Second);

@@ -277,8 +277,8 @@ namespace wstl {
         
         /// @brief Templated move constructor
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
-        IsConvertible<E, Deleter>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
+        IsConvertible<E, Deleter>::Value)>
         UniquePointer(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ : m_Pointer(other.Release()), 
             m_Deleter(Forward<E>(other.GetDeleter())) {}
 
@@ -328,8 +328,8 @@ namespace wstl {
 
         /// @brief Templated move assignment operator
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
-        IsConvertible<E, Deleter>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
+        IsConvertible<E, Deleter>::Value)>
         UniquePointer& operator=(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ {
             Reset(other.Release());
             m_Deleter = Forward<E>(other.GetDeleter());
@@ -452,8 +452,8 @@ namespace wstl {
         
         /// @brief Templated move constructor
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
-        IsSame<E, Deleter&>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
+        IsSame<E, Deleter&>::Value)>
         UniquePointer(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ : m_Pointer(other.Release()), 
             m_Deleter(Forward<E>(other.GetDeleter())) {}
 
@@ -489,8 +489,8 @@ namespace wstl {
 
         /// @brief Templated move assignment operator
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
-        IsSame<E, Deleter&>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<U*, T*>::Value && !IsArray<U>::Value &&
+        IsSame<E, Deleter&>::Value)>
         UniquePointer& operator=(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ {
             Reset(other.Release());
             m_Deleter = Forward<E>(other.GetDeleter());
@@ -615,8 +615,8 @@ namespace wstl {
 
         /// @brief Templated move constructor
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
-        IsArray<U>::Value && IsConvertible<E, Deleter>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
+        IsArray<U>::Value && IsConvertible<E, Deleter>::Value)>
         UniquePointer(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ : m_Pointer(other.Release()), 
             m_Deleter(Forward<E>(other.GetDeleter())) {}
 
@@ -667,8 +667,8 @@ namespace wstl {
 
         /// @brief Templated move assignment operator
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
-        IsArray<U>::Value && IsConvertible<E, Deleter>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
+        IsArray<U>::Value && IsConvertible<E, Deleter>::Value)>
         UniquePointer& operator=(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ {
             Reset(other.Release());
             m_Deleter = Forward<E>(other.GetDeleter());
@@ -799,8 +799,8 @@ namespace wstl {
 
         /// @brief Templated move constructor
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
-        IsArray<U>::Value && IsSame<E, Deleter&>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
+        IsArray<U>::Value && IsSame<E, Deleter&>::Value)>
         UniquePointer(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ : m_Pointer(other.Release()), 
             m_Deleter(Forward<E>(other.GetDeleter())) {}
 
@@ -836,8 +836,8 @@ namespace wstl {
 
         /// @brief Templated move assignment operator
         /// @param other The object to move from
-        template<typename U, typename E, EnableIfType<IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
-        IsArray<U>::Value && IsSame<E, Deleter&>::Value, int> = 0>
+        template<typename U, typename E, WSTL_REQUIRES(IsConvertible<RemoveAllExtentsType<U>*, RemoveAllExtentsType<T>*>::Value && 
+        IsArray<U>::Value && IsSame<E, Deleter&>::Value)>
         UniquePointer& operator=(UniquePointer<U, E>&& other) __WSTL_NOEXCEPT__ {
             Reset(other.Release());
             m_Deleter = Forward<E>(other.GetDeleter());

@@ -110,22 +110,22 @@ namespace wstl {
     // Compile-time equivalent
 
     namespace __private {
-        template<typename T, T N, bool = IsSigned<T>::Value, typename = typename EnableIf<IsIntegral<T>::Value>::Type>
+        template<typename T, T N, bool = IsSigned<T>::Value>
         struct __Absolute;
 
         template<typename T, T N>
-        struct __Absolute<T, N, false, void> : IntegralConstant<T, N> {};
+        struct __Absolute<T, N, false> : IntegralConstant<T, N> {};
 
         template<typename T, T N>
-        struct __Absolute<T, N, true, void> : IntegralConstant<T, ((N < T(0)) ? -N : N)> {
+        struct __Absolute<T, N, true> : IntegralConstant<T, ((N < T(0)) ? -N : N)> {
             WSTL_STATIC_ASSERT(N != IntegralLimits<T>::Min, "Absolute value of minimum signed integer is undefined");
         };
 
-        template<typename T, T N, bool = IsSigned<T>::Value, typename = typename EnableIf<IsIntegral<T>::Value>::Type>
+        template<typename T, T N, bool = IsSigned<T>::Value>
         struct __AbsoluteUnsigned;
 
         template<typename T, T N>
-        struct __AbsoluteUnsigned<T, N, true, void> {
+        struct __AbsoluteUnsigned<T, N, true> {
             typedef typename MakeUnsigned<T>::Type Return;
 
             typedef IntegralConstant<Return, (N == IntegralLimits<T>::Min) ? 
@@ -133,7 +133,7 @@ namespace wstl {
         };
 
         template<typename T, T N>
-        struct __AbsoluteUnsigned<T, N, false, void> {
+        struct __AbsoluteUnsigned<T, N, false> {
             typedef IntegralConstant<T, N> Type;
         };
     }
@@ -143,7 +143,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Value to compute the absolute value of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Absolute : __private::__Absolute<T, N> {};
 
         #ifdef __WSTL_CXX17__
@@ -157,7 +157,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Value to compute the absolute value of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct AbsoluteUnsigned : __private::__AbsoluteUnsigned<T, N>::Type {};
         
         #ifdef __WSTL_CXX17__
@@ -208,14 +208,13 @@ namespace wstl {
         /// @tparam POWER Power to raise to
         /// @tparam R Type to use for storing the result (default is unsigned version of `T`)
         /// @ingroup maths
-        template<typename T, T N, size_t POWER, typename R = typename MakeUnsigned<T>::Type>
-        struct Power : IntegralConstant<R, N * Power<T, N, POWER - 1, R>::Value> {};
+        template<typename T, T N, size_t POWER, typename R = typename MakeUnsigned<T>::Type,
+        WSTL_REQUIRES(IsIntegral<T>::Value)>
+        struct Power;
 
-        /// @brief Raises a number of integral type to the given power - specialization for exponent 0
-        /// @tparam T Type of the input value
-        /// @tparam N Number to raise
-        /// @tparam R Type to use for storing the result (default is unsigned version of `T`)
-        /// @ingroup maths
+        template<typename T, T N, size_t POWER, typename R>
+        struct Power<T, N, POWER, R> : IntegralConstant<R, N * Power<T, N, POWER - 1, R>::Value> {};
+
         template<typename T, T N, typename R>
         struct Power<T, N, 0, R> : IntegralConstant<R, (N == 0) ? 0 : 1> {};
 
@@ -246,7 +245,7 @@ namespace wstl {
         /// @tparam N Number to compute the logarithm of
         /// @tparam BASE Base of the logarithm
         /// @ingroup maths
-        template<typename T, T N, size_t BASE>
+        template<typename T, T N, size_t BASE, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Log : __private::__Log<T, N, BASE> {};
 
         #ifdef __WSTL_CXX17__
@@ -261,7 +260,7 @@ namespace wstl {
         /// @tparam N Number to compute the logarithm of
         /// @tparam BASE Base of the logarithm
         /// @ingroup maths
-        template<typename T, T N, size_t BASE>
+        template<typename T, T N, size_t BASE, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct LogCeil : IntegralConstant<T, ((N > 1) ? Log<T, N - 1, BASE>::Value + 1 : 0)> {};
 
         #ifdef __WSTL_CXX17__
@@ -275,7 +274,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Number to compute the logarithm of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Log2 : Log<T, N, 2> {};
 
         #ifdef __WSTL_CXX17__
@@ -289,7 +288,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Number to compute the logarithm of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Log2Ceil : LogCeil<T, N, 2> {};
 
         #ifdef __WSTL_CXX17__
@@ -303,7 +302,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Number to compute the logarithm of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Log10 : Log<T, N, 10> {};
 
         #ifdef __WSTL_CXX17__
@@ -317,7 +316,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Number to compute the logarithm of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Log10Ceil : LogCeil<T, N, 10> {};
 
         #ifdef __WSTL_CXX17__
@@ -421,7 +420,8 @@ namespace wstl {
         /// @tparam ROOT Root to compute
         /// @note For even roots, `N` must be non-negative. `ROOT` must be at least 2.
         /// @ingroup maths
-        template<typename T, T N, size_t ROOT, typename = typename EnableIf<(ROOT >= 2) && !(ROOT % 2 == 0 && N < 0)>::Type>
+        template<typename T, T N, size_t ROOT, 
+        WSTL_REQUIRES(IsIntegral<T>::Value && ((ROOT >= 2) && !(ROOT % 2 == 0 && N < 0)))>
         struct NthRoot : IntegralConstant<T, __private::__NthRoot<T, N, ROOT>::Value> {};
 
         #ifdef __WSTL_CXX17__
@@ -439,7 +439,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Number to compute the square root of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct SquareRoot : NthRoot<T, N, 2> {};
 
         #ifdef __WSTL_CXX17__
@@ -468,7 +468,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Number to compute the factorial of
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Factorial : __private::__Factorial<T, N> {};
 
         #ifdef __WSTL_CXX17__
@@ -497,7 +497,7 @@ namespace wstl {
         /// @tparam T Type of the input value
         /// @tparam N Nth number in the Fibonacci sequence
         /// @ingroup maths
-        template<typename T, T N>
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct Fibonacci : __private::__Fibonacci<T, N> {};
 
         #ifdef __WSTL_CXX17__
@@ -528,7 +528,7 @@ namespace wstl {
         /// @tparam R Number of elements selected
         /// @note `R` must be less than or equal to `N`, and both `N` and `R` must be non-negative.
         /// @ingroup maths
-        template<typename T, T N, T R, typename = typename EnableIf<(R <= N) && (R >= 0 && N >= 0)>::Type>
+        template<typename T, T N, T R, WSTL_REQUIRES(IsIntegral<T>::Value && ((R <= N) && (R >= 0 && N >= 0)))>
         struct Permutations : __private::__Permutations<T, N, R> {};
 
         #ifdef __WSTL_CXX17__
@@ -548,7 +548,7 @@ namespace wstl {
         /// @tparam R Number of elements selected
         /// @note `R` must be less than or equal to `N`, and both `N` and `R` must be non-negative.
         /// @ingroup maths
-        template<typename T, T N, T R, typename = typename EnableIf<(R <= N) && (R >= 0 && N >= 0)>::Type>
+        template<typename T, T N, T R, WSTL_REQUIRES(IsIntegral<T>::Value && (R <= N) && (R >= 0 && N >= 0))>
         struct Combinations : IntegralConstant<T, Permutations<T, N, R>::Value / Factorial<T, R>::Value> {};
 
         #ifdef __WSTL_CXX17__

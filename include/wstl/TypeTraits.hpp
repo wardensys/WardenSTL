@@ -645,6 +645,14 @@ namespace wstl {
     using EnableIfType = typename EnableIf<B, T>::Type;
     #endif
 
+    /// @brief Convenience macro for `EnableIf` to define a type if condition is satisfied
+    /// @details Defines `void` type if condition is satisfied, otherwise substitution failure occurs
+    /// @param ... Condition to satisfy
+    /// @note Only in C++11 and later can this macro be used with function templates
+    /// @ingroup type_traits
+    /// @see https://en.cppreference.com/w/cpp/types/enable_if
+    #define WSTL_REQUIRES(...) typename = typename EnableIf<(__VA_ARGS__)>::Type
+
     // Conditional
 
     /// @brief Defines type based on condition

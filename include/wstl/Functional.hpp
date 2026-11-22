@@ -2980,19 +2980,19 @@ namespace wstl {
             return Forward<T>(bind)(Forward<Args>(Get<Indices>(args))...);
         }
 
-        template<typename T, typename... Args, EnableIfType<IsBindExpression<T>::Value, int> = 0>
+        template<typename T, typename... Args, WSTL_REQUIRES(IsBindExpression<T>::Value)>
         constexpr auto __EvaluateBindArg(T&& bind, Tuple<Args...>&& args) __WSTL_NOEXCEPT_EXPR__(
             noexcept(__ExpandBindExpression(Forward<T>(bind), Forward<Tuple<Args...>>(args), IndexSequenceFor<Args...>{}))
         ) -> decltype(__ExpandBindExpression(Forward<T>(bind), Forward<Tuple<Args...>>(args), IndexSequenceFor<Args...>{})) {
             return __ExpandBindExpression(Forward<T>(bind), Forward<Tuple<Args...>>(args), IndexSequenceFor<Args...>{});
         }
 
-        template<typename T, typename Tuple, EnableIfType<(IsPlaceholder<T>::Value > 0), int> = 0>
+        template<typename T, typename Tuple, WSTL_REQUIRES(IsPlaceholder<T>::Value > 0)>
         constexpr TupleElementType<IsPlaceholder<T>::Value - 1, Tuple> __EvaluateBindArg(T&&, Tuple&& args) __WSTL_NOEXCEPT__ {
             return Forward<TupleElementType<IsPlaceholder<T>::Value - 1, Tuple>>(Get<IsPlaceholder<T>::Value - 1>(args));
         }
 
-        template<typename T, typename Tuple, EnableIfType<(!IsBindExpression<T>::Value && IsPlaceholder<T>::Value == 0), int> = 0>
+        template<typename T, typename Tuple, WSTL_REQUIRES(!IsBindExpression<T>::Value && IsPlaceholder<T>::Value == 0)>
         constexpr T&& __EvaluateBindArg(T&& arg, Tuple&&) __WSTL_NOEXCEPT__ {
             return Forward<T>(arg);
         }
@@ -3129,14 +3129,14 @@ namespace wstl {
             DecayType<Function> m_Function;
             Tuple<DecayType<BoundArgs>...> m_BoundArgs;
 
-            template<bool B, typename Self, typename... Args, size_t... Indices, EnableIfType<!B, int> = 0>
+            template<bool B, typename Self, typename... Args, size_t... Indices, WSTL_REQUIRES(!B)>
             static constexpr auto __Call(Self&& self, IndexSequence<Indices...>, Args&&... args) __WSTL_NOEXCEPT_EXPR__(
                 noexcept(Invoke(self.m_Function, Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))..., Forward<Args>(args)...))
             ) -> decltype(Invoke(self.m_Function, Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))..., Forward<Args>(args)...)) {
                 return Invoke(self.m_Function, Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))..., Forward<Args>(args)...);
             }
 
-            template<bool B, typename Self, typename... Args, size_t... Indices, EnableIfType<B, int> = 0>
+            template<bool B, typename Self, typename... Args, size_t... Indices, WSTL_REQUIRES(B)>
             static constexpr auto __Call(Self&& self, IndexSequence<Indices...>, Args&&... args) __WSTL_NOEXCEPT_EXPR__(
                 noexcept(Invoke(self.m_Function, Forward<Args>(args)..., Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))...))
             ) -> decltype(Invoke(self.m_Function, Forward<Args>(args)..., Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))...)) {
@@ -3181,14 +3181,14 @@ namespace wstl {
         class __BindDirectionConst {
             Tuple<DecayType<BoundArgs>...> m_BoundArgs;
 
-            template<bool B, typename Self, typename... Args, size_t... Indices, EnableIfType<!B, int> = 0>
+            template<bool B, typename Self, typename... Args, size_t... Indices, WSTL_REQUIRES(!B)>
             static constexpr auto __Call(Self&& self, IndexSequence<Indices...>, Args&&... args) __WSTL_NOEXCEPT_EXPR__(
                 noexcept(Invoke(ConstFunction, Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))..., Forward<Args>(args)...))
             ) -> decltype(Invoke(ConstFunction, Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))..., Forward<Args>(args)...)) {
                 return Invoke(ConstFunction, Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))..., Forward<Args>(args)...);
             }
 
-            template<bool B, typename Self, typename... Args, size_t... Indices, EnableIfType<B, int> = 0>
+            template<bool B, typename Self, typename... Args, size_t... Indices, WSTL_REQUIRES(B)>
             static constexpr auto __Call(Self&& self, IndexSequence<Indices...>, Args&&... args) __WSTL_NOEXCEPT_EXPR__(
                 noexcept(Invoke(ConstFunction, Forward<Args>(args)..., Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))...))
             ) -> decltype(Invoke(ConstFunction, Forward<Args>(args)..., Get<Indices>(ForwardLike<Self>(self.m_BoundArgs))...)) {

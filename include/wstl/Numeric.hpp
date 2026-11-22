@@ -416,7 +416,7 @@ namespace wstl {
     // GCD
 
     namespace __private {
-        template<typename T, T A, T B, bool = (B == 0), typename = typename EnableIf<IsIntegral<T>::Value>::Type>
+        template<typename T, T A, T B, bool = (B == 0), WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct __GCD;
 
         template<typename T, T A, T B>
@@ -465,7 +465,7 @@ namespace wstl {
     // LCM
 
     namespace __private {
-        template<typename T, T A, T B, bool = (A == 0 || B == 0), typename = typename EnableIf<IsIntegral<T>::Value>::Type>
+        template<typename T, T A, T B, bool = (A == 0 || B == 0), WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct __LCM;
 
         template<typename T, T A, T B>
@@ -514,7 +514,7 @@ namespace wstl {
     }
 
     namespace __private {
-        template<typename T, T A, T B, bool = (A > B), typename = typename EnableIf<IsIntegral<T>::Value>::Type>
+        template<typename T, T A, T B, bool = (A > B), WSTL_REQUIRES(IsIntegral<T>::Value)>
         struct __Midpoint;
 
         template<typename T, T A, T B>
