@@ -1754,11 +1754,6 @@ TEST_SUITE("Memory") {
         StorageType data;
         void* ptrData = data.Data;
 
-        uint32_t& ref = data;
-        const uint32_t& cref = data;
-        CHECK_EQ(&ref, ptrData);
-        CHECK_EQ(&cref, ptrData);
-
         uint32_t* ptr = data;
         const uint32_t* cptr = data;
         CHECK_EQ(ptr, ptrData);

@@ -1461,26 +1461,6 @@ namespace wstl {
     /// @ingroup memory
     template<size_t Length, size_t Alignment>
     struct AlignedStorage {
-        /// @brief Conversion operator to reference type
-        /// @tparam T Type to convert to
-        /// @return Reference to the data
-        template<typename T>
-        operator T&() {
-            WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            T* t = *this;
-            return *t;
-        }
-        
-        /// @brief Conversion operator to const reference type
-        /// @tparam T Type to convert to
-        /// @return Const reference to the data
-        template<typename T>
-        operator const T&() const {
-            WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            const T* t = *this;
-            return *t;
-        }
-
         /// @brief Conversion operator to pointer type
         /// @tparam T Type to convert to
         /// @return Pointer to the data
@@ -1490,9 +1470,9 @@ namespace wstl {
             return reinterpret_cast<T*>(Data);
         }
 
-        /// @brief Conversion operator to const pointer type
-        /// @tparam T Type to convert to
-        /// @return Const pointer to the data
+        // /// @brief Conversion operator to const pointer type
+        // /// @tparam T Type to convert to
+        // /// @return Const pointer to the data
         template<typename T>
         operator const T*() const {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
@@ -1523,8 +1503,7 @@ namespace wstl {
         template<typename T>
         T& GetReference() {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            T* t = *this;
-            return *t;
+            return *reinterpret_cast<T*>(Data);
         }
 
         /// @brief Gets const reference to the data
@@ -1533,8 +1512,7 @@ namespace wstl {
         template<typename T>
         const T& GetReference() const {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            const T* t = *this;
-            return *t;
+            return *reinterpret_cast<const T*>(Data);
         }
 
         #ifdef __WSTL_CXX11__
