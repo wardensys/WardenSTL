@@ -1478,7 +1478,7 @@ namespace wstl {
         #else
         value = ((value >> 1) & 0x55) | ((value << 1) & 0xAA);
         value = ((value >> 2) & 0x33) | ((value << 2) & 0xCC);
-        return static_cast<T>((value >> 4) | (value << 4) & 0xF0);
+        return static_cast<T>((value >> 4) | ((value << 4) & 0xF0));
         #endif
     }
 
