@@ -107,6 +107,21 @@ namespace wstl {
         return value;
     }
 
+    // 1-byte, compile-time
+
+    namespace __private {
+        template<typename T, T N, size_t TSize = sizeof(T)>
+        struct __ByteSwap;
+
+        template<typename T, T N>
+        struct __ByteSwap<T, N, 1> {
+            static const __WSTL_CONSTEXPR__ T Value = N;
+        };
+
+        template<typename T, T N>
+        const __WSTL_CONSTEXPR__ T __ByteSwap<T, N, 1>::Value;
+    }
+
     // 2-byte
 
     /// @brief Swaps the byte order of an integral value - for 2-byte types
@@ -117,13 +132,25 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/byteswap
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, T>::Type ByteSwap(T value) {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return __builtin_bswap16(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return _byteswap_ushort(value);
         #else
-        return (value << 8) | (value >> 8);
+        return static_cast<T>((value << 8) | (value >> 8));
         #endif
+    }
+
+    // 2-byte, compile-time
+
+    namespace __private {
+        template<typename T, T N>
+        struct __ByteSwap<T, N, 2> {
+            static const __WSTL_CONSTEXPR__ T Value = (N << 8) | (N >> 8);
+        };
+
+        template<typename T, T N>
+        const __WSTL_CONSTEXPR__ T __ByteSwap<T, N, 2>::Value;
     }
 
     // 4-byte
@@ -136,14 +163,27 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/byteswap
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, T>::Type ByteSwap(T value) {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return __builtin_bswap32(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return _byteswap_ulong(value);
         #else
         value = (value >> 24) | ((value >> 8) & 0x0000FF00UL) | ((value << 8) & 0x00FF0000) | (value << 24);
-        return value;
+        return static_cast<T>(value);
         #endif
+    }
+
+    // 4-byte, compile-time
+
+    namespace __private {
+        template<typename T, T N>
+        struct __ByteSwap<T, N, 4> {
+            static const __WSTL_CONSTEXPR__ T Value = (N >> 24) | ((N >> 8) & 0x0000FF00UL) | 
+                ((N << 8) & 0x00FF0000) | (N << 24);
+        };
+
+        template<typename T, T N>
+        const __WSTL_CONSTEXPR__ T __ByteSwap<T, N, 4>::Value;
     }
 
     // 8-byte
@@ -156,28 +196,63 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/byteswap
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, T>::Type ByteSwap(T value) {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return __builtin_bswap64(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return _byteswap_uint64(value);
         #else
         value = ((value & 0xFF00FF00FF00FF00ULL) >> 8) | ((value & 0x00FF00FF00FF00FFULL) << 8);
         value = ((value & 0xFFFF0000FFFF0000ULL) >> 16) | ((value & 0x0000FFFF0000FFFFULL) << 16);
-        return (value >> 32) | (value << 32);
+        return static_cast<T>((value >> 32) | (value << 32));
         #endif
+    }
+
+    // 8-byte, compile-time
+
+    namespace __private {
+        template<typename T, T N>
+        struct __ByteSwap<T, N, 8> {
+        private:
+            static const __WSTL_CONSTEXPR__ T Value1 = ((N & 0xFF00FF00FF00FF00ULL) >> 8) | ((N & 0x00FF00FF00FF00FFULL) << 8);
+            static const __WSTL_CONSTEXPR__ T Value2 = ((Value1 & 0xFFFF0000FFFF0000ULL) >> 16) | ((Value1 & 0x0000FFFF0000FFFFULL) << 16);
+        
+        public:
+            static const __WSTL_CONSTEXPR__ T Value = (Value2 >> 32) | (Value2 << 32);
+        };
+
+        template<typename T, T N>
+        const __WSTL_CONSTEXPR__ T __ByteSwap<T, N, 8>::Value;
+    }
+
+    namespace compile {
+        /// @brief Compile-time byte swap for integral values
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to swap
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct ByteSwap : IntegralConstant<T, __private::__ByteSwap<T, N>::Value> {};
     }
 
     // Has single bit 
 
-    /// @brief Checks if a value has only a single bit set
+    /// @brief Checks if a value has only a single bit set (i.e., is a power of two)
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to check
     /// @return `true` if the value has only a single bit set, `false` otherwise
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/numeric/has_single_bit
     template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsUnsigned<T>::Value, bool>::Type HasSingleBit(T value) __WSTL_NOEXCEPT__ {
-        return (value & (value - 1)) == 0;
+    __WSTL_CONSTEXPR__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value, bool>::Type HasSingleBit(T value) __WSTL_NOEXCEPT__ {
+        return value != 0 && (value & (value - 1)) == 0;
+    }
+
+    namespace compile {
+        /// @brief Compile-time check if a value has only a single bit set (i.e., is a power of two)
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to check
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct HasSingleBit : BoolConstant<(N != 0 && (N & (N - 1)) == 0)> {};
     }
 
     // Count left zero
@@ -192,7 +267,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 1, uint_least8_t>::Type CountLeftZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (value != 0) ? (uint_least8_t) (__builtin_clz((unsigned int) value) - 24) : 8;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -228,7 +303,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, uint_least8_t>::Type CountLeftZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0) ? (uint_least8_t) (__builtin_clz((unsigned int) value) - 16) : 16;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -269,7 +344,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, uint_least8_t>::Type CountLeftZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0) ? (uint_least8_t) __builtin_clz(value) : 32;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -315,7 +390,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, uint_least8_t>::Type CountLeftZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0) ? (uint_least8_t) __builtin_clzll(value) : 64;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -356,21 +431,36 @@ namespace wstl {
         #endif
     }
 
-    // For signed types
+    namespace __private {
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0),
+        bool = ((N & (T(1) << (sizeof(T) * CHAR_BIT - 1))) != 0)>
+        struct __CountLeftZero;
 
-    /// @brief Counts the number of leading zero bits in a signed integral value
-    /// @tparam T Type of the value, must be an integral type
-    /// @param value The value to count leading zeros in
-    /// @return The number of leading zero bits in the value
-    /// @ingroup binary
-    /// @see https://en.cppreference.com/w/cpp/numeric/countl_zero
-    template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsSigned<T>::Value, uint_least8_t>::Type CountLeftZero(T value) __WSTL_NOEXCEPT__ {
-        typedef typename MakeUnsigned<T>::Type U;  
-        return CountLeftZero<U>(static_cast<U>(value));
+        // All bits are clear
+        template<typename T, T N, uint_least8_t Count, bool MSB>
+        struct __CountLeftZero<T, N, Count, true, MSB> : 
+            IntegralConstant<uint_least8_t, sizeof(T) * CHAR_BIT> {};
+
+        // MSB is set, stop the counting
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountLeftZero<T, N, Count, false, true> : 
+            IntegralConstant<uint_least8_t, Count> {};
+
+        // MSB is clear
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountLeftZero<T, N, Count, false, false> : 
+            __CountLeftZero<T, T(N << 1), Count + 1> {};
     }
 
-
+    namespace compile {
+        /// @brief Compile-time count of leading zero bits in an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to count leading zeros in
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct CountLeftZero : __private::__CountLeftZero<T, N> {};
+    }
+    
     // Count right zero
 
     // 1-byte
@@ -383,7 +473,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 1, uint_least8_t>::Type CountRightZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (value != 0) ? (uint_least8_t) __builtin_ctz((unsigned int) value) : 8;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -419,7 +509,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, uint_least8_t>::Type CountRightZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0) ? (uint_least8_t) __builtin_ctz((unsigned int) value) : 16;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -460,7 +550,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, uint_least8_t>::Type CountRightZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0) ? (uint_least8_t) __builtin_ctz(value) : 32;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -506,7 +596,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_zero
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, uint_least8_t>::Type CountRightZero(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0) ? (uint_least8_t) __builtin_ctzll(value) : 64;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         unsigned long index;
@@ -547,20 +637,36 @@ namespace wstl {
         #endif
     }
 
-    // For signed types
+    namespace __private {
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0),
+        bool = ((N & T(1)) != 0)>
+        struct __CountRightZero;
 
-    /// @brief Counts the number of trailing zero bits in a signed integral value
-    /// @tparam T Type of the value, must be an integral type
-    /// @param value The value to count trailing zeros in
-    /// @return The number of trailing zero bits in the value
-    /// @ingroup binary
-    /// @see https://en.cppreference.com/w/cpp/numeric/countr_zero
-    template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsSigned<T>::Value, uint_least8_t>::Type CountRightZero(T value) __WSTL_NOEXCEPT__ {
-        return CountRightZero(static_cast<typename MakeUnsigned<T>::Type>(value));
+        // All bits are clear
+        template<typename T, T N, uint_least8_t Count, bool LSB>
+        struct __CountRightZero<T, N, Count, true, LSB> : 
+            IntegralConstant<uint_least8_t, sizeof(T) * CHAR_BIT> {};
+
+        // LSB is set, stop the counting
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountRightZero<T, N, Count, false, true> : 
+            IntegralConstant<uint_least8_t, Count> {};
+
+        // LSB is clear
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountRightZero<T, N, Count, false, false> : 
+            __CountRightZero<T, T(N >> 1), Count + 1> {};
     }
 
-    
+    namespace compile {
+        /// @brief Compile-time count of trailing zero bits in an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to count trailing zeros in
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct CountRightZero : __private::__CountRightZero<T, N> {};
+    }
+
     // Count left one
 
     // 1-byte
@@ -573,7 +679,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 1, uint_least8_t>::Type CountLeftOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFU) ? (uint_least8_t) (__builtin_clz((unsigned int) ~value) - 24) : 8;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFU) return 8;
@@ -613,7 +719,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, uint_least8_t>::Type CountLeftOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFFFU) ? (uint_least8_t) (__builtin_clz((unsigned int) ~value) - 16) : 16;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFFFU) return 16;
@@ -658,7 +764,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, uint_least8_t>::Type CountLeftOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFFFFFFFUL) ? (uint_least8_t) __builtin_clz(~value) : 32;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFFFFFFFUL) return 32;
@@ -708,7 +814,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countl_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, uint_least8_t>::Type CountLeftOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFFFFFFFFFFFFFFFULL) ? (uint_least8_t) __builtin_clzll(~value) : 64;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFFFFFFFFFFFFFFFULL) return 64;
@@ -722,7 +828,7 @@ namespace wstl {
 
         uint_least8_t count = 0;
 
-        if((value & 0xFFFFFFFF00000000ULL)) {
+        if((value & 0xFFFFFFFF00000000ULL) == 0xFFFFFFFF00000000ULL) {
             count += 32;
             value <<= 32;
         }
@@ -753,19 +859,35 @@ namespace wstl {
         #endif
     }
 
-    // For signed types
+    namespace __private {
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == T(~0)),
+        bool = ((N & (T(1) << (sizeof(T) * CHAR_BIT - 1))) != 0)>
+        struct __CountLeftOne;
 
-    /// @brief Counts the number of leading one bits in a signed integral value
-    /// @tparam T Type of the value, must be an integral type
-    /// @param value The value to count leading ones in
-    /// @return The number of leading one bits in the value
-    /// @ingroup binary
-    /// @see https://en.cppreference.com/w/cpp/numeric/countl_one
-    template<typename T>
-    inline __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsSigned<T>::Value, uint_least8_t>::Type CountLeftOne(T value) __WSTL_NOEXCEPT__ {
-        return CountLeftOne(static_cast<typename MakeUnsigned<T>::Type>(value));
+        // All bits are set
+        template<typename T, T N, uint_least8_t Count, bool MSB>
+        struct __CountLeftOne<T, N, Count, true, MSB> : 
+            IntegralConstant<uint_least8_t, sizeof(T) * CHAR_BIT> {};
+
+        // MSB is clear, stop the counting
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountLeftOne<T, N, Count, false, false> : 
+            IntegralConstant<uint_least8_t, Count> {};
+
+        // MSB is set
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountLeftOne<T, N, Count, false, true> : 
+            __CountLeftOne<T, T(N << 1), Count + 1> {};
     }
 
+    namespace compile {
+        /// @brief Compile-time count of leading one bits in an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to count leading ones in
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct CountLeftOne : __private::__CountLeftOne<T, N> {};
+    }
     
     // Count right one
 
@@ -779,7 +901,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 1, uint_least8_t>::Type CountRightOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFU) ? (uint_least8_t) __builtin_ctz((unsigned int) ~value) : 8;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFU) return 8;
@@ -819,7 +941,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, uint_least8_t>::Type CountRightOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFFFU) ? (uint_least8_t) __builtin_ctz((unsigned int) ~value) : 16;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFFFU) return 16;
@@ -864,7 +986,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, uint_least8_t>::Type CountRightOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (value != 0xFFFFFFFFUL) ? (uint_least8_t) __builtin_ctz(~value) : 32;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFFFFFFFUL) return 32;
@@ -914,7 +1036,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/countr_one
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, uint_least8_t>::Type CountRightOne(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (value != 0xFFFFFFFFFFFFFFFFUL) ? (uint_least8_t) __builtin_ctzll(~value) : 64;
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         if(value == 0xFFFFFFFFFFFFFFFFUL) return 64;
@@ -959,19 +1081,35 @@ namespace wstl {
         #endif
     }
 
-    // For signed types
+    namespace __private {
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == T(~0)),
+        bool = ((N & T(1)) != 0)>
+        struct __CountRightOne;
 
-    /// @brief Counts the number of trailing one bits in a signed integral value
-    /// @tparam T Type of the value, must be an integral type
-    /// @param value The value to count trailing ones in
-    /// @return The number of trailing one bits in the value
-    /// @ingroup binary
-    /// @see https://en.cppreference.com/w/cpp/numeric/countr_one
-    template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsSigned<T>::Value, uint_least8_t>::Type CountRightOne(T value) __WSTL_NOEXCEPT__ {
-        return CountRightOne(static_cast<typename MakeUnsigned<T>::Type>(value));
+        // All bits are clear
+        template<typename T, T N, uint_least8_t Count, bool LSB>
+        struct __CountRightOne<T, N, Count, true, LSB> : 
+            IntegralConstant<uint_least8_t, sizeof(T) * CHAR_BIT> {};
+
+        // LSB is clear, stop the counting
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountRightOne<T, N, Count, false, false> : 
+            IntegralConstant<uint_least8_t, Count> {};
+
+        // LSB is set
+        template<typename T, T N, uint_least8_t Count>
+        struct __CountRightOne<T, N, Count, false, true> : 
+            __CountRightOne<T, T(N >> 1), Count + 1> {};
     }
 
+    namespace compile {
+        /// @brief Compile-time count of trailing one bits in an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to count trailing ones in
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct CountRightOne : __private::__CountRightOne<T, N> {};
+    }
 
     // Bit width
 
@@ -982,34 +1120,63 @@ namespace wstl {
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/numeric/bit_width
     template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsUnsigned<T>::Value, uint_least8_t>::Type BitWidth(T value) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value, uint_least8_t>::Type BitWidth(T value) __WSTL_NOEXCEPT__ {
         return NumericLimits<T>::Digits - CountLeftZero(value);
+    }
+
+    namespace compile {
+        /// @brief Compile-time calculation of the number of bits required to represent an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to analyze
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct BitWidth : IntegralConstant<uint_least8_t, (NumericLimits<T>::Digits - CountLeftZero<T, N>::Value)> {};
     }
 
     // Bit floor
 
-    /// @brief Finds the largest power of two that is less than or equal to the given unsigned integral value
+    /// @brief Rounds the given unsigned integral value down to the nearest power of two
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to analyze
     /// @return The largest power of two that is less than or equal to the value
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/numeric/bit_floor
     template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsUnsigned<T>::Value, T>::Type BitFloor(T value) __WSTL_NOEXCEPT__ {
-        return (value == T(0)) ? T(0) : T(1) << (BitWidth(value) - T(1));
+    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value, T>::Type BitFloor(T value) __WSTL_NOEXCEPT__ {
+        return (value == T(0)) ? T(0) : static_cast<T>(T(1) << (BitWidth(value) - T(1)));
+    }
+
+    namespace compile {
+        /// @brief Compile-time rounding of the given unsigned integral value down to the nearest power of two
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to analyze
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct BitFloor : IntegralConstant<T, (N == T(0)) ? T(0) : 
+            static_cast<T>(T(1) << (BitWidth<T, N>::Value - T(1)))> {};
     }
 
     // Bit ceil
 
-    /// @brief Finds the smallest power of two that is greater than or equal to the given unsigned integral value
+    /// @brief Rounds the given unsigned integral value up to the nearest power of two
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to analyze
     /// @return The smallest power of two that is greater than or equal to the value
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/numeric/bit_ceil
     template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsUnsigned<T>::Value, T>::Type BitCeil(T value) __WSTL_NOEXCEPT__ {
-        return (value == T(0)) ? T(1) : T(1) << BitWidth(T(value - T(1)));
+    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value, T>::Type BitCeil(T value) __WSTL_NOEXCEPT__ {
+        return (value == T(0)) ? T(1) : static_cast<T>(T(1) << BitWidth(T(value - T(1))));
+    }
+
+    namespace compile {
+        /// @brief Compile-time rounding of the given unsigned integral value up to the nearest power of two
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to analyze
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct BitCeil : IntegralConstant<T, (N == T(0)) ? T(1) : 
+            static_cast<T>(T(1) << BitWidth<T, T(N - T(1))>::Value)> {};
     }
 
     // Rotate left
@@ -1022,10 +1189,12 @@ namespace wstl {
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/numeric/rotl
     template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsUnsigned<T>::Value, T>::Type RotateLeft(T value, int shift) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value, T>::Type RotateLeft(T value, int shift) __WSTL_NOEXCEPT__ {
         const __WSTL_CONSTEXPR14__ int n = NumericLimits<T>::Digits;
         const int r = ((shift % n) + n) % n;
-        return (value << r) | (value >> (n - r));
+        if(r == 0) return value;
+
+        return static_cast<T>((value << r) | (value >> (n - r)));
     }
 
     // Rotate right
@@ -1038,10 +1207,12 @@ namespace wstl {
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/numeric/rotr
     template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsUnsigned<T>::Value, T>::Type RotateRight(T value, int shift) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value, T>::Type RotateRight(T value, int shift) __WSTL_NOEXCEPT__ {
         const int __WSTL_CONSTEXPR14__ n = NumericLimits<T>::Digits;
         const int r = ((shift % n) + n) % n;
-        return (value >> r) | (value << (n - r));
+        if(r == 0) return value;
+        
+        return static_cast<T>((value >> r) | (value << (n - r)));
     }
 
     // Population count
@@ -1056,7 +1227,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/popcount
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 1, uint_least8_t>::Type PopulationCount(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (uint_least8_t) __builtin_popcount((unsigned int) value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value);
@@ -1079,7 +1250,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/popcount
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, uint_least8_t>::Type PopulationCount(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (uint_least8_t) __builtin_popcount((unsigned int) value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value);
@@ -1103,7 +1274,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/popcount
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, uint_least8_t>::Type PopulationCount(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (uint_least8_t) __builtin_popcount(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt(value);
@@ -1126,7 +1297,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/numeric/popcount
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, uint_least8_t>::Type PopulationCount(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (uint_least8_t) __builtin_popcountll(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt64(value);
@@ -1140,6 +1311,29 @@ namespace wstl {
         #endif
     }
 
+    namespace __private {
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0)>
+        struct __PopulationCount;
+
+        // No bits to count, stop counting
+        template<typename T, T N, uint_least8_t Count>
+        struct __PopulationCount<T, N, Count, true> : IntegralConstant<uint_least8_t, Count> {};
+
+        // Continue counting
+        template<typename T, T N, uint_least8_t Count>
+        struct __PopulationCount<T, N, Count, false> : 
+            __PopulationCount<T, T(N >> 1), Count + uint_least8_t(N & 1)> {};
+    }
+
+    namespace compile {
+        /// @brief Compile-time count of set bits (population count) in an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to count set bits in
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct PopulationCount : __private::__PopulationCount<T, N> {};
+    }
+
     // Parity
 
     // 1-byte
@@ -1151,7 +1345,7 @@ namespace wstl {
     /// @ingroup binary
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 1, uint_least8_t>::Type Parity(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (uint_least8_t) __builtin_parity((unsigned int) value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value) & 1;
@@ -1171,7 +1365,7 @@ namespace wstl {
     /// @ingroup binary
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 2, uint_least8_t>::Type Parity(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (uint_least8_t) __builtin_parity((unsigned int) value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) (__popcnt((unsigned int) value) & 1);
@@ -1192,7 +1386,7 @@ namespace wstl {
     /// @ingroup binary
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 4, uint_least8_t>::Type Parity(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__))
         return (uint_least8_t) __builtin_parity(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt(value) & 1;
@@ -1214,7 +1408,7 @@ namespace wstl {
     /// @ingroup binary
     template<typename T>
     __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsUnsigned<T>::Value && sizeof(T) == 8, uint_least8_t>::Type Parity(T value) __WSTL_NOEXCEPT__ {
-        #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__) 
+        #if defined(__WSTL_BIT_USE_BUILTINS__) && (defined(__WSTL_GCC__) || defined(__WSTL_CLANG__) || defined(__WSTL_ICC__)) 
         return (uint_least8_t) __builtin_parityll(value);
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt64(value) & 1;
@@ -1228,28 +1422,16 @@ namespace wstl {
         #endif
     }
 
-    // For signed types
-
-    /// @brief Computes the parity of a signed integral value
-    /// @tparam T Type of the value, must be an integral signed type
-    /// @param value The value to compute parity for
-    /// @return The parity of the value (0 for even number of 1 bits, 1 for odd number of 1 bits)
-    /// @ingroup binary
-    template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsSigned<T>::Value, uint_least8_t>::Type Parity(T value) __WSTL_NOEXCEPT__ {
-        return Parity(static_cast<typename MakeUnsigned<T>::Type>(value));
+    namespace compile {
+        /// @brief Compile-time computation of the parity of an unsigned integral value
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to compute parity for
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct Parity : IntegralConstant<uint_least8_t, (PopulationCount<T, N>::Value & 1)> {};
     }
 
     // Reverse bits
-
-    namespace compile {
-        /// @brief Reverses the bits of an unsigned integral value at compile time
-        /// @tparam T Type of the value, must be an unsigned integral type
-        /// @tparam N The value to reverse bits for
-        /// @ingroup binary
-        template<typename T, T N, size_t TSize = sizeof(T), typename = typename EnableIf<IsUnsigned<T>::Value>::Type>
-        struct ReverseBits;
-    }
 
     // 8-bit
 
@@ -1265,15 +1447,18 @@ namespace wstl {
         #else
         value = (value >> 1) & 0x55 | (value << 1) & 0xAA;
         value = (value >> 2) & 0x33 | (value << 2) & 0xCC;
-        return (value >> 4) | (value << 4) & 0xF0;
+        return static_cast<T>((value >> 4) | (value << 4) & 0xF0);
         #endif
     }
 
     // 8-bit, compile-time
 
-    namespace compile {
+    namespace __private {
+        template<typename T, T N, size_t TSize = sizeof(T)>
+        struct __ReverseBits;
+
         template<typename T, T N>
-        struct ReverseBits<T, N, 1> {
+        struct __ReverseBits<T, N, 1> {
         private:
             static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x55 | (N << 1) & 0xAA;
             static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x33 | (Value1 << 2) & 0xCC;
@@ -1283,7 +1468,7 @@ namespace wstl {
         };
 
         template<typename T, T N>
-        const __WSTL_CONSTEXPR__ T ReverseBits<T, N, 1>::Value;
+        const __WSTL_CONSTEXPR__ T __ReverseBits<T, N, 1>::Value;
     }
 
     // 16-bit
@@ -1301,15 +1486,15 @@ namespace wstl {
         value = (value >> 1) & 0x5555 | (value << 1) & 0xAAAA;
         value = (value >> 2) & 0x3333 | (value << 2) & 0xCCCC;
         value = (value >> 4) & 0x0F0F | (value << 4) & 0xF0F0;
-        return (value >> 8) | (value << 8);
+        return static_cast<T>((value >> 8) | (value << 8));
         #endif
     }
 
     // 16-bit, compile-time
 
-    namespace compile {
+    namespace __private {
         template<typename T, T N>
-        struct ReverseBits<T, N, 2> {
+        struct __ReverseBits<T, N, 2> {
         private:
             static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x5555 | (N << 1) & 0xAAAA;
             static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x3333 | (Value1 << 2) & 0xCCCC;
@@ -1320,7 +1505,7 @@ namespace wstl {
         };
 
         template<typename T, T N>
-        const __WSTL_CONSTEXPR__ T ReverseBits<T, N, 2>::Value;
+        const __WSTL_CONSTEXPR__ T __ReverseBits<T, N, 2>::Value;
     }
 
     // 32-bit
@@ -1339,15 +1524,15 @@ namespace wstl {
         value = (value >> 2) & 0x33333333 | (value << 2) & 0xCCCCCCCC;
         value = (value >> 4) & 0x0F0F0F0F | (value << 4) & 0xF0F0F0F0;
         value = (value >> 8) & 0x00FF00FF | (value << 8) & 0xFF00FF00;
-        return (value >> 16) | (value << 16);
+        return static_cast<T>((value >> 16) | (value << 16));
         #endif
     }
 
     // 32-bit, compile-time
 
-    namespace compile {
+    namespace __private {
         template<typename T, T N>
-        struct ReverseBits<T, N, 4> {
+        struct __ReverseBits<T, N, 4> {
         private:
             static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x55555555 | (N << 1) & 0xAAAAAAAA;
             static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x33333333 | (Value1 << 2) & 0xCCCCCCCC;
@@ -1359,7 +1544,7 @@ namespace wstl {
         };
 
         template<typename T, T N>
-        const __WSTL_CONSTEXPR__ T ReverseBits<T, N, 4>::Value;
+        const __WSTL_CONSTEXPR__ T __ReverseBits<T, N, 4>::Value;
     }
 
     // 64-bit
@@ -1379,15 +1564,15 @@ namespace wstl {
         value = (value >> 4) & 0x0F0F0F0F0F0F0F0FULL | (value << 4) & 0xF0F0F0F0F0F0F0F0ULL;
         value = (value >> 8) & 0x00FF00FF00FF00FFULL | (value << 8) & 0xFF00FF00FF00FF00ULL;
         value = (value >> 16) & 0x0000FFFF0000FFFFULL | (value << 16) & 0xFFFF0000FFFF0000ULL;
-        return (value >> 32) | (value << 32);
+        return static_cast<T>((value >> 32) | (value << 32));
         #endif
     }
 
     // 64-bit, compile-time
 
-    namespace compile {
+    namespace __private {
         template<typename T, T N>
-        struct ReverseBits<T, N, 8> {
+        struct __ReverseBits<T, N, 8> {
         private:
             static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x5555555555555555ULL | (N << 1) & 0xAAAAAAAAAAAAAAAAULL;
             static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x3333333333333333ULL | (Value1 << 2) & 0xCCCCCCCCCCCCCCCCULL;
@@ -1400,19 +1585,16 @@ namespace wstl {
         };
 
         template<typename T, T N>
-        const __WSTL_CONSTEXPR__ T ReverseBits<T, N, 8>::Value;
+        const __WSTL_CONSTEXPR__ T __ReverseBits<T, N, 8>::Value;
     }
 
-    // For signed types
-
-    /// @brief Reverses the bits of a signed integral value - for signed types
-    /// @tparam T Type of the value, must be an integral signed type
-    /// @param value The value to reverse bits for
-    /// @return The value with its bits reversed
-    /// @ingroup binary
-    template<typename T>
-    __WSTL_CONSTEXPR14__ typename EnableIf<IsIntegral<T>::Value && IsSigned<T>::Value, T>::Type ReverseBits(T value) __WSTL_NOEXCEPT__ {
-        return ReverseBits(static_cast<typename MakeUnsigned<T>::Type>(value));
+    namespace compile {
+        /// @brief Reverses the bits of an unsigned integral value at compile time
+        /// @tparam T Type of the value, must be an unsigned integral type
+        /// @tparam N The value to reverse bits for
+        /// @ingroup binary
+        template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
+        struct ReverseBits : IntegralConstant<T, __private::__ReverseBits<T, N>::Value> {};
     }
 
     // Set flag
