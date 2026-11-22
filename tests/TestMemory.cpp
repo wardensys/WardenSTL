@@ -1752,7 +1752,7 @@ TEST_SUITE("Memory") {
 
     TEST_CASE("AlignedStorage conversion operators") {
         StorageType data;
-        void* ptrData = &data.Data;
+        void* ptrData = data.Data;
 
         uint32_t& ref = data;
         const uint32_t& cref = data;

@@ -1467,7 +1467,8 @@ namespace wstl {
         template<typename T>
         operator T&() {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            return *reinterpret_cast<T*>(Data);
+            T* t = *this;
+            return *t;
         }
         
         /// @brief Conversion operator to const reference type
@@ -1476,7 +1477,8 @@ namespace wstl {
         template<typename T>
         operator const T&() const {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            return *reinterpret_cast<const T*>(Data);
+            const T* t = *this;
+            return *t;
         }
 
         /// @brief Conversion operator to pointer type
@@ -1521,7 +1523,8 @@ namespace wstl {
         template<typename T>
         T& GetReference() {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            return *reinterpret_cast<T*>(Data);
+            T* t = *this;
+            return *t;
         }
 
         /// @brief Gets const reference to the data
@@ -1530,7 +1533,8 @@ namespace wstl {
         template<typename T>
         const T& GetReference() const {
             WSTL_STATIC_ASSERT((IsSame<T*, void*>::Value || IsTypeAligned<T, Alignment>::Value), "Incompatible alignment");
-            return *reinterpret_cast<const T*>(Data);
+            const T* t = *this;
+            return *t;
         }
 
         #ifdef __WSTL_CXX11__
