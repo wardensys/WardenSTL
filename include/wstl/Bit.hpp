@@ -146,7 +146,7 @@ namespace wstl {
     namespace __private {
         template<typename T, T N>
         struct __ByteSwap<T, N, 2> {
-            static const __WSTL_CONSTEXPR__ T Value = (N << 8) | (N >> 8);
+            static const __WSTL_CONSTEXPR__ T Value = static_cast<T>((N << 8) | (N >> 8));
         };
 
         template<typename T, T N>
@@ -875,9 +875,18 @@ namespace wstl {
             IntegralConstant<uint_least8_t, Count> {};
 
         // MSB is set
+        #ifdef __WSTL_MSVC__
+        #pragma warning(push)
+        #pragma warning(disable: 4310)
+        #endif
+
         template<typename T, T N, uint_least8_t Count>
         struct __CountLeftOne<T, N, Count, false, true> : 
             __CountLeftOne<T, T(N << 1), Count + 1> {};
+        
+        #ifdef __WSTL_MSVC__
+        #pragma warning(pop)
+        #endif
     }
 
     namespace compile {
@@ -1146,14 +1155,25 @@ namespace wstl {
         return (value == T(0)) ? T(0) : static_cast<T>(T(1) << (BitWidth(value) - T(1)));
     }
 
+    namespace __private {
+        template<typename T, T N, bool = (N == 0)>
+        struct __BitFloor;
+
+        template<typename T, T N>
+        struct __BitFloor<T, N, true> : IntegralConstant<T, 0> {};
+
+        template<typename T, T N>
+        struct __BitFloor<T, N, false> : 
+            IntegralConstant<T, static_cast<T>(T(1) << (compile::BitWidth<T, N>::Value - T(1)))> {};
+    }
+
     namespace compile {
         /// @brief Compile-time rounding of the given unsigned integral value down to the nearest power of two
         /// @tparam T Type of the value, must be an unsigned integral type
         /// @tparam N The value to analyze
         /// @ingroup binary
         template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
-        struct BitFloor : IntegralConstant<T, (N == T(0)) ? T(0) : 
-            static_cast<T>(T(1) << (BitWidth<T, N>::Value - T(1)))> {};
+        struct BitFloor : __private::__BitFloor<T, N> {};
     }
 
     // Bit ceil
@@ -1169,14 +1189,25 @@ namespace wstl {
         return (value == T(0)) ? T(1) : static_cast<T>(T(1) << BitWidth(T(value - T(1))));
     }
 
+    namespace __private {
+        template<typename T, T N, bool = (N == 0)>
+        struct __BitCeil;
+
+        template<typename T, T N>
+        struct __BitCeil<T, N, true> : IntegralConstant<T, 1> {};
+
+        template<typename T, T N>
+        struct __BitCeil<T, N, false> : 
+            IntegralConstant<T, static_cast<T>(T(1) << compile::BitWidth<T, T(N - T(1))>::Value)> {};
+    }
+
     namespace compile {
         /// @brief Compile-time rounding of the given unsigned integral value up to the nearest power of two
         /// @tparam T Type of the value, must be an unsigned integral type
         /// @tparam N The value to analyze
         /// @ingroup binary
         template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
-        struct BitCeil : IntegralConstant<T, (N == T(0)) ? T(1) : 
-            static_cast<T>(T(1) << BitWidth<T, T(N - T(1))>::Value)> {};
+        struct BitCeil : __private::__BitCeil<T, N> {};
     }
 
     // Rotate left
@@ -1445,8 +1476,8 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse8(value);
         #else
-        value = (value >> 1) & 0x55 | (value << 1) & 0xAA;
-        value = (value >> 2) & 0x33 | (value << 2) & 0xCC;
+        value = ((value >> 1) & 0x55) | ((value << 1) & 0xAA);
+        value = ((value >> 2) & 0x33) | ((value << 2) & 0xCC);
         return static_cast<T>((value >> 4) | (value << 4) & 0xF0);
         #endif
     }
@@ -1460,11 +1491,11 @@ namespace wstl {
         template<typename T, T N>
         struct __ReverseBits<T, N, 1> {
         private:
-            static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x55 | (N << 1) & 0xAA;
-            static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x33 | (Value1 << 2) & 0xCC;
+            static const __WSTL_CONSTEXPR__ T Value1 = ((N >> 1) & 0x55) | ((N << 1) & 0xAA);
+            static const __WSTL_CONSTEXPR__ T Value2 = ((Value1 >> 2) & 0x33) | ((Value1 << 2) & 0xCC);
         
         public:
-            static const __WSTL_CONSTEXPR__ T Value = (Value2 >> 4) | (Value2 << 4) & 0xF0;
+            static const __WSTL_CONSTEXPR__ T Value = (Value2 >> 4) | ((Value2 << 4) & 0xF0);
         };
 
         template<typename T, T N>
@@ -1483,9 +1514,9 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse16(value);
         #else
-        value = (value >> 1) & 0x5555 | (value << 1) & 0xAAAA;
-        value = (value >> 2) & 0x3333 | (value << 2) & 0xCCCC;
-        value = (value >> 4) & 0x0F0F | (value << 4) & 0xF0F0;
+        value = ((value >> 1) & 0x5555) | ((value << 1) & 0xAAAA);
+        value = ((value >> 2) & 0x3333) | ((value << 2) & 0xCCCC);
+        value = ((value >> 4) & 0x0F0F) | ((value << 4) & 0xF0F0);
         return static_cast<T>((value >> 8) | (value << 8));
         #endif
     }
@@ -1496,12 +1527,12 @@ namespace wstl {
         template<typename T, T N>
         struct __ReverseBits<T, N, 2> {
         private:
-            static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x5555 | (N << 1) & 0xAAAA;
-            static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x3333 | (Value1 << 2) & 0xCCCC;
-            static const __WSTL_CONSTEXPR__ T Value3 = (Value2 >> 4) & 0x0F0F | (Value2 << 4) & 0xF0F0;
+            static const __WSTL_CONSTEXPR__ T Value1 = ((N >> 1) & 0x5555) | ((N << 1) & 0xAAAA);
+            static const __WSTL_CONSTEXPR__ T Value2 = ((Value1 >> 2) & 0x3333) | ((Value1 << 2) & 0xCCCC);
+            static const __WSTL_CONSTEXPR__ T Value3 = ((Value2 >> 4) & 0x0F0F) | ((Value2 << 4) & 0xF0F0);
         
         public:
-            static const __WSTL_CONSTEXPR__ T Value = (Value3 >> 8) | (Value3 << 8);
+            static const __WSTL_CONSTEXPR__ T Value = static_cast<T>((Value3 >> 8) | (Value3 << 8));
         };
 
         template<typename T, T N>
@@ -1520,10 +1551,10 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse32(value);
         #else
-        value = (value >> 1) & 0x55555555 | (value << 1) & 0xAAAAAAAA;
-        value = (value >> 2) & 0x33333333 | (value << 2) & 0xCCCCCCCC;
-        value = (value >> 4) & 0x0F0F0F0F | (value << 4) & 0xF0F0F0F0;
-        value = (value >> 8) & 0x00FF00FF | (value << 8) & 0xFF00FF00;
+        value = ((value >> 1) & 0x55555555) | ((value << 1) & 0xAAAAAAAA);
+        value = ((value >> 2) & 0x33333333) | ((value << 2) & 0xCCCCCCCC);
+        value = ((value >> 4) & 0x0F0F0F0F) | ((value << 4) & 0xF0F0F0F0);
+        value = ((value >> 8) & 0x00FF00FF) | ((value << 8) & 0xFF00FF00);
         return static_cast<T>((value >> 16) | (value << 16));
         #endif
     }
@@ -1534,10 +1565,10 @@ namespace wstl {
         template<typename T, T N>
         struct __ReverseBits<T, N, 4> {
         private:
-            static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x55555555 | (N << 1) & 0xAAAAAAAA;
-            static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x33333333 | (Value1 << 2) & 0xCCCCCCCC;
-            static const __WSTL_CONSTEXPR__ T Value3 = (Value2 >> 4) & 0x0F0F0F0F | (Value2 << 4) & 0xF0F0F0F0;
-            static const __WSTL_CONSTEXPR__ T Value4 = (Value3 >> 8) & 0x00FF00FF | (Value3 << 8) & 0xFF00FF00;
+            static const __WSTL_CONSTEXPR__ T Value1 = ((N >> 1) & 0x55555555) | ((N << 1) & 0xAAAAAAAA);
+            static const __WSTL_CONSTEXPR__ T Value2 = ((Value1 >> 2) & 0x33333333) | ((Value1 << 2) & 0xCCCCCCCC);
+            static const __WSTL_CONSTEXPR__ T Value3 = ((Value2 >> 4) & 0x0F0F0F0F) | ((Value2 << 4) & 0xF0F0F0F0);
+            static const __WSTL_CONSTEXPR__ T Value4 = ((Value3 >> 8) & 0x00FF00FF) | ((Value3 << 8) & 0xFF00FF00);
         
         public:
             static const __WSTL_CONSTEXPR__ T Value = (Value4 >> 16) | (Value4 << 16);
@@ -1559,11 +1590,11 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse64(value);
         #else
-        value = (value >> 1) & 0x5555555555555555ULL | (value << 1) & 0xAAAAAAAAAAAAAAAAULL;
-        value = (value >> 2) & 0x3333333333333333ULL | (value << 2) & 0xCCCCCCCCCCCCCCCCULL;
-        value = (value >> 4) & 0x0F0F0F0F0F0F0F0FULL | (value << 4) & 0xF0F0F0F0F0F0F0F0ULL;
-        value = (value >> 8) & 0x00FF00FF00FF00FFULL | (value << 8) & 0xFF00FF00FF00FF00ULL;
-        value = (value >> 16) & 0x0000FFFF0000FFFFULL | (value << 16) & 0xFFFF0000FFFF0000ULL;
+        value = ((value >> 1) & 0x5555555555555555ULL) | ((value << 1) & 0xAAAAAAAAAAAAAAAAULL);
+        value = ((value >> 2) & 0x3333333333333333ULL) | ((value << 2) & 0xCCCCCCCCCCCCCCCCULL);
+        value = ((value >> 4) & 0x0F0F0F0F0F0F0F0FULL) | ((value << 4) & 0xF0F0F0F0F0F0F0F0ULL);
+        value = ((value >> 8) & 0x00FF00FF00FF00FFULL) | ((value << 8) & 0xFF00FF00FF00FF00ULL);
+        value = ((value >> 16) & 0x0000FFFF0000FFFFULL) | ((value << 16) & 0xFFFF0000FFFF0000ULL);
         return static_cast<T>((value >> 32) | (value << 32));
         #endif
     }
@@ -1574,11 +1605,11 @@ namespace wstl {
         template<typename T, T N>
         struct __ReverseBits<T, N, 8> {
         private:
-            static const __WSTL_CONSTEXPR__ T Value1 = (N >> 1) & 0x5555555555555555ULL | (N << 1) & 0xAAAAAAAAAAAAAAAAULL;
-            static const __WSTL_CONSTEXPR__ T Value2 = (Value1 >> 2) & 0x3333333333333333ULL | (Value1 << 2) & 0xCCCCCCCCCCCCCCCCULL;
-            static const __WSTL_CONSTEXPR__ T Value3 = (Value2 >> 4) & 0x0F0F0F0F0F0F0F0FULL | (Value2 << 4) & 0xF0F0F0F0F0F0F0F0ULL;
-            static const __WSTL_CONSTEXPR__ T Value4 = (Value3 >> 8) & 0x00FF00FF00FF00FFULL | (Value3 << 8) & 0xFF00FF00FF00FF00ULL;
-            static const __WSTL_CONSTEXPR__ T Value5 = (Value4 >> 16) & 0x0000FFFF0000FFFFULL | (Value4 << 16) & 0xFFFF0000FFFF0000ULL;
+            static const __WSTL_CONSTEXPR__ T Value1 = ((N >> 1) & 0x5555555555555555ULL) | ((N << 1) & 0xAAAAAAAAAAAAAAAAULL);
+            static const __WSTL_CONSTEXPR__ T Value2 = ((Value1 >> 2) & 0x3333333333333333ULL) | ((Value1 << 2) & 0xCCCCCCCCCCCCCCCCULL);
+            static const __WSTL_CONSTEXPR__ T Value3 = ((Value2 >> 4) & 0x0F0F0F0F0F0F0F0FULL) | ((Value2 << 4) & 0xF0F0F0F0F0F0F0F0ULL);
+            static const __WSTL_CONSTEXPR__ T Value4 = ((Value3 >> 8) & 0x00FF00FF00FF00FFULL) | ((Value3 << 8) & 0xFF00FF00FF00FF00ULL);
+            static const __WSTL_CONSTEXPR__ T Value5 = ((Value4 >> 16) & 0x0000FFFF0000FFFFULL) | ((Value4 << 16) & 0xFFFF0000FFFF0000ULL);
         
         public:
             static const __WSTL_CONSTEXPR__ T Value = (Value5 >> 32) | (Value5 << 32);
