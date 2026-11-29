@@ -80,6 +80,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::ByteSwap(uint64_t(0x1234567812345678)), uint64_t(0x7856341278563412));
 
         CHECK_EQ((wstl::compile::ByteSwap<uint64_t, 0x1234567812345678>::Value), uint64_t(0x7856341278563412));
@@ -87,6 +88,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint64_t v8 = wstl::ByteSwap(uint64_t(0x1234123456785678));
         CHECK_EQ(v8, uint64_t(0x7856785634123412));
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -98,6 +100,66 @@ TEST_SUITE("Bit") {
         // wstl::compile::ByteSwap<int16_t, 1>::Value;
         // wstl::compile::ByteSwap<int32_t, 1>::Value;
         // wstl::compile::ByteSwap<int64_t, 1>::Value;
+    }
+
+    TEST_CASE("ToEndian") {
+        CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint8_t) 0x55U), (uint8_t) 0x55U);
+        CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint8_t) 0x55U), (uint8_t) 0x55U);
+
+        if __WSTL_IF_CONSTEXPR__(wstl::Endian::NATIVE == wstl::Endian::LITTLE) {
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint16_t) 0x55AAU), (uint16_t) 0x55AAU);
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint16_t) 0x55AAU), (uint16_t) 0xAA55U);
+
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint32_t) 0x000055AAU), (uint32_t) 0x000055AAU);
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint32_t) 0x000055AAU), (uint32_t) 0xAA550000U);
+
+            #ifndef __WSTL_NO_64BIT_TYPES__
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0x0000000055AA55AAU);
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0xAA55AA5500000000U);
+            #endif
+        }
+        else {
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint16_t) 0x55AAU), (uint16_t) 0xAA55U);
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint16_t) 0x55AAU), (uint16_t) 0x55AAU);
+
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint32_t) 0x000055AAU), (uint32_t) 0xAA550000U);
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint32_t) 0x000055AAU), (uint32_t) 0x000055AAU);
+
+            #ifndef __WSTL_NO_64BIT_TYPES__
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::LITTLE>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0xAA55AA5500000000U);
+            CHECK_EQ(wstl::ToEndian<wstl::Endian::BIG>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0x0000000055AA55AAU);
+            #endif
+        }
+    }
+
+    TEST_CASE("FromEndian") {
+        CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint8_t) 0x55U), (uint8_t) 0x55U);
+        CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint8_t) 0x55U), (uint8_t) 0x55U);
+
+        if __WSTL_IF_CONSTEXPR__(wstl::Endian::NATIVE == wstl::Endian::LITTLE) {
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint16_t) 0x55AAU), (uint16_t) 0x55AAU);
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint16_t) 0x55AAU), (uint16_t) 0xAA55U);
+
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint32_t) 0x000055AAU), (uint32_t) 0x000055AAU);
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint32_t) 0x000055AAU), (uint32_t) 0xAA550000U);
+
+            #ifndef __WSTL_NO_64BIT_TYPES__
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0x0000000055AA55AAU);
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0xAA55AA5500000000U);
+            #endif
+        }
+        else {
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint16_t) 0x55AAU), (uint16_t) 0xAA55U);
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint16_t) 0x55AAU), (uint16_t) 0x55AAU);
+
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint32_t) 0x000055AAU), (uint32_t) 0xAA550000U);
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint32_t) 0x000055AAU), (uint32_t) 0x000055AAU);
+
+            #ifndef __WSTL_NO_64BIT_TYPES__
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::LITTLE>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0xAA55AA5500000000U);
+            CHECK_EQ(wstl::FromEndian<wstl::Endian::BIG>((uint64_t) 0x0000000055AA55AAU), (uint64_t) 0x0000000055AA55AAU);
+            #endif
+        }
     }
 
     TEST_CASE("HasSingleBit") {
@@ -144,6 +206,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK(wstl::HasSingleBit((uint64_t) 0x8000000000000000));
         CHECK_FALSE(wstl::HasSingleBit((uint64_t) 0));
         CHECK_FALSE(wstl::HasSingleBit((uint64_t) 100000000001));
@@ -155,6 +218,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX11__
         constexpr bool h8 = wstl::HasSingleBit((uint64_t) 100000000001);
         CHECK_FALSE(h8);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -228,6 +292,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::CountLeftZero((uint64_t) 0x0000000000000000), 64);
         CHECK_EQ(wstl::CountLeftZero((uint64_t) 0x8000000000000000), 0);
         CHECK_EQ(wstl::CountLeftZero((uint64_t) 0xFFFFFFFFFFFFFFFF), 0);
@@ -247,6 +312,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::CountLeftZero(uint64_t(0x05B7123405B71234));
         CHECK_EQ(v8, 5);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -328,6 +394,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::CountRightZero((uint64_t) 0x0000000000000000), 64);
         CHECK_EQ(wstl::CountRightZero((uint64_t) 0x0000000000000001), 0);
         CHECK_EQ(wstl::CountRightZero((uint64_t) 0xFFFFFFFFFFFFFFFF), 0);
@@ -347,6 +414,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::CountRightZero(uint64_t(0x7A5D12347A5D1234));
         CHECK_EQ(v8, 2);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -428,6 +496,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::CountLeftOne((uint64_t) 0x0000000000000000), 0);
         CHECK_EQ(wstl::CountLeftOne((uint64_t) 0xFFFFFFFFFFFFFFFF), 64);
         CHECK_EQ(wstl::CountLeftOne((uint64_t) 0x4000000000000000), 0);
@@ -447,6 +516,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::CountLeftOne(uint64_t(0xD7B41234D7B41234));
         CHECK_EQ(v8, 2);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -528,6 +598,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::CountRightOne((uint64_t) 0x0000000000000000), 0);
         CHECK_EQ(wstl::CountRightOne((uint64_t) 0xFFFFFFFFFFFFFFFF), 64);
         CHECK_EQ(wstl::CountRightOne((uint64_t) 0xFFFFFFFFFFFFFFFE), 0);
@@ -547,6 +618,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::CountRightOne(uint64_t(0x7A5B123B7A5B123B));
         CHECK_EQ(v8, 2);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -622,6 +694,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::BitWidth((uint64_t) 0x0000000000000000), 0);
         CHECK_EQ(wstl::BitWidth((uint64_t) 0x0000000000000001), 1);
         CHECK_EQ(wstl::BitWidth((uint64_t) 0x00000000FFFFFFFF), 32);
@@ -639,6 +712,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::BitWidth(uint64_t(0xD7B41234D7B41234));
         CHECK_EQ(v8, 64);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -714,6 +788,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::BitFloor((uint64_t) 0x0000000000000000), 0x0000000000000000);
         CHECK_EQ(wstl::BitFloor((uint64_t) 0x0000000000000001), 0x0000000000000001);
         CHECK_EQ(wstl::BitFloor((uint64_t) 0x00000000FFFFFFFF), 0x0000000080000000);
@@ -731,6 +806,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint64_t v8 = wstl::BitFloor(uint64_t(0x5A5A12345A5A1234));
         CHECK_EQ(v8, 0x4000000000000000);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -818,6 +894,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::BitCeil((uint64_t) 0x0000000000000000), 0x0000000000000001);
         CHECK_EQ(wstl::BitCeil((uint64_t) 0x0000000000000001), 0x0000000000000001);
         CHECK_EQ(wstl::BitCeil((uint64_t) 0x0000000000000002), 0x0000000000000002);
@@ -839,6 +916,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint64_t v8 = wstl::BitCeil(uint64_t(0x5A5A12345A5A1234));
         CHECK_EQ(v8, 0x8000000000000000);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -896,6 +974,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::RotateLeft((uint64_t) 0xD7B41234D7B41234, 0), 0xD7B41234D7B41234);
         CHECK_EQ(wstl::RotateLeft((uint64_t) 0xD7B41234D7B41234, 1), 0xAF682469AF682469);
         CHECK_EQ(wstl::RotateLeft((uint64_t) 0xD7B41234D7B41234, 32), 0xD7B41234D7B41234);
@@ -907,6 +986,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint64_t v8 = wstl::RotateLeft(uint64_t(0xD7B41234D7B41234), 32);
         CHECK_EQ(v8, 0xD7B41234D7B41234);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -960,6 +1040,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::RotateRight((uint64_t) 0xD7B41234D7B41234, 0), 0xD7B41234D7B41234);
         CHECK_EQ(wstl::RotateRight((uint64_t) 0xD7B41234D7B41234, 1), 0x6BDA091A6BDA091A);
         CHECK_EQ(wstl::RotateRight((uint64_t) 0xD7B41234D7B41234, 32), 0xD7B41234D7B41234);
@@ -971,6 +1052,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint64_t v8 = wstl::RotateRight(uint64_t(0xD7B41234D7B41234), 32);
         CHECK_EQ(v8, 0xD7B41234D7B41234);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -1058,6 +1140,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::PopulationCount((uint64_t) 0x0000000000000000), 0);
         CHECK_EQ(wstl::PopulationCount((uint64_t) 0xFFFFFFFFFFFFFFFF), 64);
         CHECK_EQ(wstl::PopulationCount((uint64_t) 0x0000000000000001), 1);
@@ -1081,6 +1164,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::PopulationCount(uint64_t(0xD7B41234D7B41234));
         CHECK_EQ(v8, 30);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -1178,6 +1262,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::Parity((uint64_t) 0x0000000000000000), 0);
         CHECK_EQ(wstl::Parity((uint64_t) 0xFFFFFFFFFFFFFFFF), 0);
         CHECK_EQ(wstl::Parity((uint64_t) 0x0000000000000001), 1);
@@ -1205,6 +1290,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint_least8_t v8 = wstl::Parity(uint64_t(0xD7B41234D7B41234));
         CHECK_EQ(v8, 0);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error
@@ -1304,6 +1390,7 @@ TEST_SUITE("Bit") {
         #endif
 
         // 8-byte
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::ReverseBits((uint64_t) 0x0000000000000000), 0x0000000000000000);
         CHECK_EQ(wstl::ReverseBits((uint64_t) 0xFFFFFFFFFFFFFFFF), 0xFFFFFFFFFFFFFFFF);
         CHECK_EQ(wstl::ReverseBits((uint64_t) 0x0000000000000001), 0x8000000000000000);
@@ -1329,6 +1416,7 @@ TEST_SUITE("Bit") {
         #ifdef __WSTL_CXX14__
         constexpr uint64_t v8 = wstl::ReverseBits(uint64_t(0xD7B41234D7B41234));
         CHECK_EQ(v8, 0x2C482DEB2C482DEB);
+        #endif
         #endif
 
         // The following lines should fail with a compilation error

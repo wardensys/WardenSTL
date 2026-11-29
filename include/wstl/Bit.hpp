@@ -11,7 +11,7 @@
 #define __WSTL_BIT_HPP__
 
 #include "private/Platform.hpp"
-#include "Memory.hpp"
+#include "private/MemoryWrappers.hpp"
 #include "Byte.hpp"
 #include "Array.hpp"
 #include "Limits.hpp"
@@ -54,10 +54,12 @@ namespace wstl {
     /// @brief Enum class representing the endianness of the system
     /// @ingroup binary
     /// @see https://en.cppreference.com/w/cpp/types/endian
-    __WSTL_ENUM_CLASS__(Endian) {
-        Little = __WSTL_LITTLE_ENDIAN__,
-        Big = __WSTL_BIG_ENDIAN__,
-        Native = __WSTL_NATIVE_ENDIAN__
+    struct Endian {
+        enum Type {
+            LITTLE = __WSTL_LITTLE_ENDIAN__,
+            BIG = __WSTL_BIG_ENDIAN__,
+            NATIVE = __WSTL_NATIVE_ENDIAN__
+        };
     };
 
     // Bit cast
@@ -188,6 +190,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Swaps the byte order of an integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to swap
@@ -223,6 +226,7 @@ namespace wstl {
         template<typename T, T N>
         const __WSTL_CONSTEXPR__ T __ByteSwap<T, N, 8>::Value;
     }
+    #endif
 
     namespace compile {
         /// @brief Compile-time byte swap for integral values
@@ -231,6 +235,53 @@ namespace wstl {
         /// @ingroup binary
         template<typename T, T N, WSTL_REQUIRES(IsIntegral<T>::Value && IsUnsigned<T>::Value)>
         struct ByteSwap : IntegralConstant<T, __private::__ByteSwap<T, N>::Value> {};
+    }
+
+    // To endian
+
+    namespace __private {
+        template<typename T, bool Swap>
+        struct __EndianSwap;
+
+        template<typename T>
+        struct __EndianSwap<T, true> {
+            static __WSTL_CONSTEXPR14__ T Swap(T value) {
+                return ByteSwap(value);
+            }
+        };
+
+        template<typename T>
+        struct __EndianSwap<T, false> {
+            static __WSTL_CONSTEXPR14__ T Swap(T value) {
+                return value;
+            }
+        };
+    }
+
+    /// @brief Converts an unsigned integral value from native endianness to the specified target endianness
+    /// @tparam Target The target endianness (Endian::LITTLE or Endian::BIG)
+    /// @tparam T Type of the value, must be an unsigned integral type
+    /// @param value The value to convert
+    /// @return The value converted to the specified target endianness
+    /// @ingroup binary
+    template<Endian::Type Target, typename T>
+    __WSTL_CONSTEXPR14__ typename EnableIf<(IsIntegral<T>::Value && IsUnsigned<T>::Value &&
+    (Target == Endian::LITTLE || Target == Endian::BIG)), T>::Type ToEndian(T value) {
+        return __private::__EndianSwap<T, (Endian::NATIVE != Target)>::Swap(value);
+    }
+
+    // From endian
+
+    /// @brief Converts an unsigned integral value from the specified source endianness to native endianness
+    /// @tparam Source The source endianness (Endian::LITTLE or Endian::BIG)
+    /// @tparam T Type of the value, must be an unsigned integral type
+    /// @param value The value to convert
+    /// @return The value converted to native endianness
+    /// @ingroup binary
+    template<Endian::Type Source, typename T>
+    __WSTL_CONSTEXPR14__ typename EnableIf<(IsIntegral<T>::Value && IsUnsigned<T>::Value &&
+    (Source == Endian::LITTLE || Source == Endian::BIG)), T>::Type FromEndian(T value) {
+        return __private::__EndianSwap<T, (Endian::NATIVE != Source)>::Swap(value);
     }
 
     // Has single bit 
@@ -382,6 +433,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Counts the number of leading zero bits in an unsigned integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to count leading zeros in
@@ -430,6 +482,7 @@ namespace wstl {
         return count;
         #endif
     }
+    #endif
 
     namespace __private {
         template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0),
@@ -588,6 +641,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Counts the number of trailing zero bits in an unsigned integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to count trailing zeros in
@@ -636,6 +690,7 @@ namespace wstl {
         return count;
         #endif
     }
+    #endif
 
     namespace __private {
         template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0),
@@ -806,6 +861,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Counts the number of leading one bits in an unsigned integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to count leading ones in
@@ -858,6 +914,7 @@ namespace wstl {
         return count;
         #endif
     }
+    #endif
 
     namespace __private {
         template<typename T, T N, uint_least8_t Count = 0, bool = (N == T(~0)),
@@ -1037,6 +1094,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Counts the number of trailing one bits in an unsigned integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to count trailing ones in
@@ -1089,6 +1147,7 @@ namespace wstl {
         return count;
         #endif
     }
+    #endif
 
     namespace __private {
         template<typename T, T N, uint_least8_t Count = 0, bool = (N == T(~0)),
@@ -1320,6 +1379,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Counts the number of set bits (population count) in an unsigned integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to count set bits in
@@ -1341,6 +1401,7 @@ namespace wstl {
         return static_cast<uint_least8_t>(value >> 56);
         #endif
     }
+    #endif
 
     namespace __private {
         template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0)>
@@ -1432,6 +1493,7 @@ namespace wstl {
 
     // 8-byte
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Computes the parity of an unsigned integral value - for 8-byte types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to compute parity for
@@ -1452,6 +1514,7 @@ namespace wstl {
         return (0x69966996UL >> value) & 1U;
         #endif
     }
+    #endif
 
     namespace compile {
         /// @brief Compile-time computation of the parity of an unsigned integral value
@@ -1580,6 +1643,7 @@ namespace wstl {
 
     // 64-bit
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     /// @brief Reverses the bits of an unsigned integral value - for 64-bit types
     /// @tparam T Type of the value, must be an unsigned integral type
     /// @param value The value to reverse bits for
@@ -1618,6 +1682,7 @@ namespace wstl {
         template<typename T, T N>
         const __WSTL_CONSTEXPR__ T __ReverseBits<T, N, 8>::Value;
     }
+    #endif
 
     namespace compile {
         /// @brief Reverses the bits of an unsigned integral value at compile time
