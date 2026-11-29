@@ -23,19 +23,23 @@
 namespace wstl {
     namespace __private {
         template<typename T>
-        __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == sizeof(uint16_t), size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
+        __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == 2, size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
             uint32_t hash = hash::FNV1a_32(first, last);
             return static_cast<size_t>(hash ^ (hash >> 16));
         }
 
         template<typename T>
-        __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == sizeof(uint32_t), size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
+        __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == 4, size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
             return hash::FNV1a_32(first, last);
         }
         
         template<typename T>
-        __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == sizeof(uint64_t), size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
+        __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == 8, size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
+            #ifdef __WSTL_NO_64BIT_TYPES__
+            return hash::FNV1a_32(first, last);
+            #else
             return hash::FNV1a_64(first, last);
+            #endif
         }
 
         template<typename T, bool IsEnum = false>
@@ -52,7 +56,7 @@ namespace wstl {
         };
     }
 
-    /// @brief Generic hash function for various types
+    /// @brief Generic hash function for various types, used to represent the object uniquely
     /// @tparam T The type to be hashed
     /// @ingroup hash
     /// @see https://en.cppreference.com/w/cpp/utility/hash.html
@@ -85,7 +89,7 @@ namespace wstl {
     template<> \
     struct Hash<T> { \
         __WSTL_CONSTEXPR14__ size_t operator()(T value) const { \
-            if __WSTL_IF_CONSTEXPR__(sizeof(size_t) >= sizeof(wchar_t)) return static_cast<size_t>(value); \
+            if __WSTL_IF_CONSTEXPR__(sizeof(size_t) >= sizeof(T)) return static_cast<size_t>(value); \
             else { \
                 uint8_t* p = reinterpret_cast<uint8_t*>(&value); \
                 return __private::__GenericHash<size_t>(p, p + sizeof(value)); \
@@ -100,8 +104,11 @@ namespace wstl {
     __WSTL_HASH_TRIVIAL_LARGER__(unsigned int)
     __WSTL_HASH_TRIVIAL_LARGER__(long)
     __WSTL_HASH_TRIVIAL_LARGER__(unsigned long)
+
+    #ifndef __WSTL_NO_64BIT_TYPES__
     __WSTL_HASH_TRIVIAL_LARGER__(long long)
     __WSTL_HASH_TRIVIAL_LARGER__(unsigned long long)
+    #endif
 
     // Specializations of hash for floating-point types
 
@@ -149,7 +156,7 @@ namespace wstl {
 
     template<>
     struct Hash<long double> {
-        size_t operator()(float value) const {
+        size_t operator()(long double value) const {
             if __WSTL_IF_CONSTEXPR__(sizeof(size_t) == sizeof(long double)) {
                 union {
                     size_t Result;
@@ -172,7 +179,7 @@ namespace wstl {
 
     template<typename T>
     struct Hash<T*> {
-        size_t operator()(T* value) const {
+        size_t operator()(const T* value) const {
             if __WSTL_IF_CONSTEXPR__(sizeof(size_t) == sizeof(T*)) {
                 union {
                     size_t Result;
@@ -197,7 +204,7 @@ namespace wstl {
         struct __HashBase<T, true> {
             __WSTL_CONSTEXPR14__ size_t operator()(T value) const {
                 if __WSTL_IF_CONSTEXPR__(sizeof(size_t) >= sizeof(T)) return static_cast<size_t>(value);
-                else return Hash<unsigned long long>()(static_cast<unsigned long long>(value));
+                else return Hash<typename UnderlyingType<T>::Type>()(static_cast<typename UnderlyingType<T>::Type>(value));
             }
         };
     }

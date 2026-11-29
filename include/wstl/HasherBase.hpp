@@ -23,7 +23,8 @@ namespace wstl {
         typedef THash HashType;
         typedef TValue ValueType;
 
-        WSTL_STATIC_ASSERT(IsUnsigned<ValueType>::Value && IsUnsigned<HashType>::Value, "Unsigned types in derived class are not supported");
+        WSTL_STATIC_ASSERT(IsUnsigned<ValueType>::Value && IsUnsigned<HashType>::Value && 
+            IsIntegral<ValueType>::Value && IsIntegral<HashType>::Value, "Only unsigned integral types are supported");
         
         /// @brief Pushes a value into the hasher
         /// @details This method must be implemented by the derived class
@@ -40,21 +41,12 @@ namespace wstl {
             for(; first != last; ++first) PushBack(*first);
         }
 
-        #ifdef __WSTL_CXX11__
         /// @brief Appends a container to the hasher
         /// @param container The container whose elements will be hashed
         template<typename Container>
-        __WSTL_CONSTEXPR14__ void Append(Container&& container) {
-            Append(MakeMoveIterator(container.Begin()), MakeMoveIterator(container.End()));
-        }
-        #else
-        /// @brief Appends a container to the hasher
-        /// @param container The container whose elements will be hashed
-        template<typename Container>
-        void Append(const Container& container) {
+        __WSTL_CONSTEXPR14__ void Append(const Container& container) {
             Append(container.Begin(), container.End());
         }
-        #endif
 
         /// @brief Resets the hasher to its initial state
         /// @details This method must be implemented by the derived class
@@ -63,19 +55,17 @@ namespace wstl {
         }
 
         /// @brief Finalizes and gets the final hash value
-        /// @details The `Finalize` method must be implemented by the derived class
+        /// @details The private `Finalize` method must be implemented by the derived class
         /// @return The final hash value
-        __WSTL_CONSTEXPR14__ HashType Value() {
-            static_cast<Derived*>(this)->Finalize();
-            return m_Hash;
+        __WSTL_CONSTEXPR14__ HashType Value() const {
+            return static_cast<const Derived*>(this)->Finalize();
         }
 
         /// @brief Conversion operator to get the final hash value
-        /// @details The `Finalize` method must be implemented by the derived class
+        /// @details The private `Finalize` method must be implemented by the derived class
         /// @return The final hash value
-        __WSTL_CONSTEXPR14__ operator HashType() {
-            static_cast<Derived*>(this)->Finalize();
-            return m_Hash;
+        __WSTL_CONSTEXPR14__ operator HashType() const {
+            return static_cast<const Derived*>(this)->Finalize();
         }
         
         /// @brief Returns a back insert iterator for the hasher
@@ -87,7 +77,19 @@ namespace wstl {
         HashType m_Hash;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ HasherBase() {}
+        __WSTL_CONSTEXPR14__ HasherBase() : m_Hash() {
+            Reset();
+        }
+
+        /// @brief Constructor that initializes the hasher with a range of values
+        /// @param first The beginning of the range
+        /// @param last The end of the range
+        template<typename Iterator>
+        __WSTL_CONSTEXPR14__ HasherBase(Iterator first, Iterator last) : m_Hash() {
+            WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
+            Reset();
+            Append(first, last);
+        }
     };
 }
 

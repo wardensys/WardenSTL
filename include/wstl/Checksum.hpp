@@ -20,7 +20,7 @@ namespace wstl {
     // Standard checksum
 
     /// @brief A simple checksum class that calculates the sum of all elements
-    /// @tparam T The type of the checksum value
+    /// @tparam T The type of the checksum value, must be unsigned integer type
     /// @ingroup checksum
     template<typename T>
     class Checksum : public HasherBase<Checksum<T>, T, uint8_t> {
@@ -32,19 +32,13 @@ namespace wstl {
         typedef typename Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ Checksum() {
-            Reset();
-        }
+        __WSTL_CONSTEXPR14__ Checksum() : Base() {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ Checksum(Iterator first, Iterator last) {
-            WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
-            Reset();
-            this->Append(first, last);
-        }
+        __WSTL_CONSTEXPR14__ Checksum(Iterator first, Iterator last) : Base(first, last) {}
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -58,16 +52,18 @@ namespace wstl {
         }
 
     private:
-        friend Base;
+        friend class HasherBase<Checksum<T>, T, uint8_t>;
 
         /// @brief Finalizes the checksum calculation, does nothing
-        __WSTL_CONSTEXPR14__ void Finalize() {}
+        __WSTL_CONSTEXPR14__ HashType Finalize() const {
+            return this->m_Hash;
+        }
     };
 
     // BSD checksum
 
-    /// @brief BSD checksum implementation
-    /// @tparam T The type of the checksum value
+    /// @brief Checksum implementation that uses BSD-style checksum calculation
+    /// @tparam T The type of the checksum value, must be unsigned integer type
     /// @ingroup checksum
     template<typename T>
     class BSDChecksum : public HasherBase<BSDChecksum<T>, T, uint8_t> {
@@ -79,19 +75,13 @@ namespace wstl {
         typedef typename Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ BSDChecksum() {
-            Reset();
-        }
+        __WSTL_CONSTEXPR14__ BSDChecksum() : Base() {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ BSDChecksum(Iterator first, Iterator last) {
-            WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
-            Reset();
-            this->Append(first, last);
-        }
+        __WSTL_CONSTEXPR14__ BSDChecksum(Iterator first, Iterator last) : Base(first, last) {}
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -105,40 +95,34 @@ namespace wstl {
         }
 
     private:
-        friend Base;
+        friend class HasherBase<BSDChecksum<T>, T, uint8_t>;
 
         /// @brief Finalizes the checksum calculation, does nothing
-        __WSTL_CONSTEXPR14__ void Finalize() {}
+        __WSTL_CONSTEXPR14__ HashType Finalize() const {
+            return this->m_Hash;
+        }
     };
 
     // XOR checksum
 
-    /// @brief XOR checksum implementation
-    /// @tparam T The type of the checksum value
+    /// @brief Simple XOR checksum implementation, outputs as a single byte
     /// @ingroup checksum
-    template<typename T>
-    class XORChecksum : public HasherBase<XORChecksum<T>, T, uint8_t> {
+    class XORChecksum : public HasherBase<XORChecksum, uint8_t, uint8_t> {
     private:
-        typedef HasherBase<XORChecksum<T>, T, uint8_t> Base;
+        typedef HasherBase<XORChecksum, uint8_t, uint8_t> Base;
 
     public:
-        typedef typename Base::HashType HashType;
-        typedef typename Base::ValueType ValueType;
+        typedef Base::HashType HashType;
+        typedef Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ XORChecksum() {
-            Reset();
-        }
+        __WSTL_CONSTEXPR14__ XORChecksum() : Base() {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ XORChecksum(Iterator first, Iterator last) {
-            WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
-            Reset();
-            this->Append(first, last);
-        }
+        __WSTL_CONSTEXPR14__ XORChecksum(Iterator first, Iterator last) : Base(first, last) {}
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -152,16 +136,18 @@ namespace wstl {
         }
 
     private:
-        friend Base;
+        friend class HasherBase<XORChecksum, uint8_t, uint8_t>;
 
         /// @brief Finalizes the checksum calculation, does nothing
-        __WSTL_CONSTEXPR14__ void Finalize() {}
+        __WSTL_CONSTEXPR14__ HashType Finalize() const {
+            return this->m_Hash;
+        }
     };
 
     // XOR rotate checksum
 
-    /// @brief XOR rotate checksum implementation
-    /// @tparam T The type of the checksum value
+    /// @brief Simple XOR checksum implementation with bit rotation, outputs as a single byte
+    /// @tparam T The type of the checksum value, must be unsigned integer type
     /// @ingroup checksum
     template<typename T>
     class XORRotateChecksum : public HasherBase<XORRotateChecksum<T>, T, uint8_t> {
@@ -173,19 +159,13 @@ namespace wstl {
         typedef typename Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ XORRotateChecksum() {
-            Reset();
-        }
+        __WSTL_CONSTEXPR14__ XORRotateChecksum() : Base() {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ XORRotateChecksum(Iterator first, Iterator last) {
-            WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
-            Reset();
-            this->Append(first, last);
-        }
+        __WSTL_CONSTEXPR14__ XORRotateChecksum(Iterator first, Iterator last) : Base(first, last) {}
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -199,40 +179,34 @@ namespace wstl {
         }
 
     private:
-        friend Base;
+        friend class HasherBase<XORRotateChecksum<T>, T, uint8_t>;
 
         /// @brief Finalizes the checksum calculation, does nothing
-        __WSTL_CONSTEXPR14__ void Finalize() {}
+        __WSTL_CONSTEXPR14__ HashType Finalize() const {
+            return this->m_Hash;
+        }
     };
 
     // Parity checksum
 
-    /// @brief Parity checksum implementation
-    /// @tparam T The type of the checksum value
+    /// @brief Simple parity checksum implementation that calculates the parity of all elements, outputs as a single byte
     /// @ingroup checksum
-    template<typename T>
-    class ParityChecksum : public HasherBase<ParityChecksum<T>, T, uint8_t> {
+    class ParityChecksum : public HasherBase<ParityChecksum, uint8_t, uint8_t> {
     private:
-        typedef HasherBase<ParityChecksum<T>, T, uint8_t> Base;
+        typedef HasherBase<ParityChecksum, uint8_t, uint8_t> Base;
 
     public:
-        typedef typename Base::HashType HashType;
-        typedef typename Base::ValueType ValueType;
+        typedef Base::HashType HashType;
+        typedef Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ ParityChecksum() {
-            Reset();
-        }
+        __WSTL_CONSTEXPR14__ ParityChecksum() : Base() {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ ParityChecksum(Iterator first, Iterator last) {
-            WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
-            Reset();
-            this->Append(first, last);
-        }
+        __WSTL_CONSTEXPR14__ ParityChecksum(Iterator first, Iterator last) : Base(first, last) {}
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -242,14 +216,16 @@ namespace wstl {
         /// @brief Pushes a value into the checksum
         /// @param value The value to be added to the checksum
         __WSTL_CONSTEXPR14__ void PushBack(ValueType value) {
-            this->m_Hash = this->m_Hash ^ Parity(value);
+            this->m_Hash ^= Parity(value);
         }
 
     private:
-        friend Base;
+        friend class HasherBase<ParityChecksum, uint8_t, uint8_t>;
 
         /// @brief Finalizes the checksum calculation, does nothing
-        __WSTL_CONSTEXPR14__ void Finalize() {}
+        __WSTL_CONSTEXPR14__ HashType Finalize() const {
+            return this->m_Hash;
+        }
     };
 }
 
