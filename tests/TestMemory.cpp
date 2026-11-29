@@ -1323,6 +1323,40 @@ TEST_SUITE("Memory") {
         CHECK_EQ(up3[3], 50);
     }
 
+    TEST_CASE("UniquePointer hash specialization") {
+        // Pointer, default deleter
+        int* p1 = new int(1);
+        wstl::UniquePointer<int> up1(p1);
+        CHECK_EQ(wstl::Hash<wstl::UniquePointer<int> >()(up1), size_t(p1));
+
+        // Pointer, custom deleter
+        int* p2 = new int(2);
+        wstl::UniquePointer<int, CustomDeleter<int> > up2(p2);
+        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int, CustomDeleter<int> > >()(up2)), size_t(p2));
+
+        // Pointer, custom deleter reference
+        int* p3 = new int(3);
+        CustomDeleterCopyable<int> deleter1('3');
+        wstl::UniquePointer<int, CustomDeleterCopyable<int>&> up3(p3, deleter1);
+        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int, CustomDeleterCopyable<int>&> >()(up3)), size_t(p3));
+
+        // Array, default deleter
+        int* p4 = new int[2];
+        wstl::UniquePointer<int[]> up4(p4);
+        CHECK_EQ(wstl::Hash<wstl::UniquePointer<int[]> >()(up4), size_t(p4));
+
+        // Array, custom deleter
+        int* p5 = new int[2];
+        wstl::UniquePointer<int[], CustomDeleter<int> > up5(p5);
+        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int[], CustomDeleter<int> > >()(up5)), size_t(p5));
+
+        // Array, custom deleter reference
+        int* p6 = new int[2];
+        CustomDeleterCopyable<int> deleter2('3');
+        wstl::UniquePointer<int[], CustomDeleterCopyable<int>&> up6(p6, deleter2);
+        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int[], CustomDeleterCopyable<int>&> >()(up6)), size_t(p6));
+    }
+
     #ifdef __WSTL_CXX11__
     TEST_CASE("MakeUnique") {
         wstl::UniquePointer<NonTrivialData> up1 = wstl::MakeUnique<NonTrivialData>(12, 14);
