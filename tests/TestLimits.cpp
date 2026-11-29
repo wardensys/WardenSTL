@@ -588,6 +588,7 @@ TEST_SUITE("Limits") {
         CHECK_EQ(Result::DenormalizedMin(), Expected::denorm_min());
     }
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     TEST_CASE("NumericLimits long long") {
         typedef std::numeric_limits<long long> Expected;
         typedef wstl::NumericLimits<long long> Result;
@@ -669,6 +670,7 @@ TEST_SUITE("Limits") {
         CHECK_EQ(std::isnan(Result::SignalingNaN()), std::isnan(Expected::signaling_NaN()));
         CHECK_EQ(Result::DenormalizedMin(), Expected::denorm_min());
     }
+    #endif
 
     TEST_CASE("NumericLimits float") {
         typedef std::numeric_limits<float> Expected;
@@ -938,7 +940,8 @@ TEST_SUITE("Limits") {
         CHECK_EQ(Result::IsSigned, Expected::is_signed);
         CHECK_EQ(Result::Bits, sizeof(Type) * 8);
     }
-
+    
+    #ifndef __WSTL_NO_64BIT_TYPES__
     TEST_CASE("IntegralLimits long long") {
         typedef long long Type;
         typedef wstl::IntegralLimits<Type> Result;
@@ -960,4 +963,5 @@ TEST_SUITE("Limits") {
         CHECK_EQ(Result::IsSigned, Expected::is_signed);
         CHECK_EQ(Result::Bits, sizeof(Type) * 8);
     }
+    #endif
 }

@@ -108,7 +108,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Power<int, 10, 9>::Value), 1000000000UL);
         CHECK_EQ((wstl::compile::Power<int, 2, 15>::Value), 0x8000U);
         CHECK_EQ((wstl::compile::Power<int, 2, 31>::Value), 0x80000000UL);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Power<long long, 2, 63>::Value), 0x8000000000000000ULL);
+        #endif
 
         CHECK_EQ((wstl::compile::Power<int, 2, 4, int>::Value), 16);
         CHECK_EQ((wstl::compile::Power<int, 100, 0, int>::Value), 1);
@@ -124,7 +126,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Power<int, 10, 9, int>::Value), 1000000000);
         CHECK_EQ((wstl::compile::Power<int, 2, 15, int>::Value), 0x8000);
         CHECK_EQ((wstl::compile::Power<int, 2, 30, int>::Value), 0x40000000);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Power<long long, 2, 62, long long>::Value), 0x4000000000000000);
+        #endif
         CHECK_EQ((wstl::compile::Power<int, -2, 4, int>::Value), 16);
         CHECK_EQ((wstl::compile::Power<int, -2, 3, int>::Value), -8);
     }
@@ -305,7 +309,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::NthRoot<int, 256, 2>::Value), 16);
         CHECK_EQ((wstl::compile::NthRoot<int, 9801, 2>::Value), 99);
         CHECK_EQ((wstl::compile::NthRoot<int, 1048576, 2>::Value), 1024);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::NthRoot<long long, 5497558138880, 4>::Value), 1531);
+        #endif
         CHECK_EQ((wstl::compile::NthRoot<int, -1, 3>::Value), -1);
         CHECK_EQ((wstl::compile::NthRoot<int, -2, 3>::Value), -1);
         CHECK_EQ((wstl::compile::NthRoot<int, -3, 3>::Value), -1);
@@ -335,7 +341,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::NthRoot<uint32_t, 256, 2>::Value), 16U);
         CHECK_EQ((wstl::compile::NthRoot<uint32_t, 9801, 2>::Value), 99U);
         CHECK_EQ((wstl::compile::NthRoot<uint32_t, 1048576, 2>::Value), 1024U);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::NthRoot<uint64_t, 5497558138880, 4>::Value), 1531U);
+        #endif
 
         // The following lines should fail with a compilation error
         // wstl::compile::NthRoot<int, -1, 2>::Value;
@@ -416,7 +424,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Fibonacci<int, 7>::Value), 13);
         CHECK_EQ((wstl::compile::Fibonacci<int, 12>::Value), 144); 
         CHECK_EQ((wstl::compile::Fibonacci<int, 46>::Value), 1836311903);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Fibonacci<long long, 50>::Value), 12586269025LL);
+        #endif
 
         CHECK_EQ((wstl::compile::Fibonacci<uint32_t, 2>::Value), 1U);
         CHECK_EQ((wstl::compile::Fibonacci<uint32_t, 3>::Value), 2U);
@@ -426,8 +436,10 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Fibonacci<uint32_t, 7>::Value), 13U);
         CHECK_EQ((wstl::compile::Fibonacci<uint32_t, 12>::Value), 144U); 
         CHECK_EQ((wstl::compile::Fibonacci<uint32_t, 46>::Value), 1836311903U);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Fibonacci<uint64_t, 50>::Value), 12586269025ULL);
         CHECK_EQ((wstl::compile::Fibonacci<uint64_t, 90>::Value), 2880067194370816120ULL);
+        #endif
     }
 
     TEST_CASE("Permutations") {
@@ -439,7 +451,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Permutations<int, 11, 7>::Value), 1663200);
         CHECK_EQ((wstl::compile::Permutations<int, 12, 8>::Value), 19958400);
         CHECK_EQ((wstl::compile::Permutations<int, 13, 9>::Value), 259459200);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Permutations<long long, 14, 10>::Value), 3632428800LL);
+        #endif
 
         CHECK_EQ((wstl::compile::Permutations<uint32_t, 6, 2>::Value), 30U);
         CHECK_EQ((wstl::compile::Permutations<uint32_t, 7, 3>::Value), 210U);
@@ -449,7 +463,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Permutations<uint32_t, 11, 7>::Value), 1663200U);
         CHECK_EQ((wstl::compile::Permutations<uint32_t, 12, 8>::Value), 19958400U);
         CHECK_EQ((wstl::compile::Permutations<uint32_t, 13, 9>::Value), 259459200U);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Permutations<uint64_t, 14, 10>::Value), 3632428800ULL);
+        #endif
 
         // The following lines should fail with a compilation error
         // wstl::compile::Permutations<int, 5, 6>::Value;
@@ -467,7 +483,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Combinations<int, 11, 7>::Value), 330);
         CHECK_EQ((wstl::compile::Combinations<int, 12, 8>::Value), 495);
         CHECK_EQ((wstl::compile::Combinations<int, 13, 9>::Value), 715);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Combinations<long long, 14, 10>::Value), 1001LL);
+        #endif
 
         CHECK_EQ((wstl::compile::Combinations<uint32_t, 6, 2>::Value), 15U);
         CHECK_EQ((wstl::compile::Combinations<uint32_t, 7, 3>::Value), 35U);
@@ -477,7 +495,9 @@ TEST_SUITE("Math") {
         CHECK_EQ((wstl::compile::Combinations<uint32_t, 11, 7>::Value), 330U);
         CHECK_EQ((wstl::compile::Combinations<uint32_t, 12, 8>::Value), 495U);
         CHECK_EQ((wstl::compile::Combinations<uint32_t, 13, 9>::Value), 715U);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ((wstl::compile::Combinations<uint64_t, 14, 10>::Value), 1001ULL);
+        #endif
 
         // The following lines should fail with a compilation error
         // wstl::compile::Combinations<int, 5, 6>::Value;

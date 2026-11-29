@@ -34,6 +34,14 @@
     #define __WSTL_TYPETRAITS_NO_BUILTINS__ 
 #endif
 
+/// @def __WSTL_NO_64BIT_TYPES__
+/// @brief If defined, the library will not use 64-bit types, and any 
+/// type traits or functionalities related to 64-bit types will be disabled
+/// @ingroup type_traits
+#ifdef __DOXYGEN__
+    #define __WSTL_NO_64BIT_TYPES__ 
+#endif
+
 namespace wstl {
     #ifdef __WSTL_CXX11__
     /// @brief Type alias for STL naming support
@@ -1212,7 +1220,10 @@ namespace wstl {
     template<> struct IsIntegral<unsigned short> : TrueType {};
     template<> struct IsIntegral<unsigned int> : TrueType {};
     template<> struct IsIntegral<unsigned long> : TrueType {};
+
+    #ifndef __WSTL_NO_64BIT_TYPES__
     template<> struct IsIntegral<unsigned long long> : TrueType {};
+    #endif
 
     #ifdef __WSTL_CXX20__
     template<> struct IsIntegral<char8_t> : TrueType {};
@@ -2816,7 +2827,10 @@ namespace wstl {
     template<> struct MakeSigned<unsigned short> { typedef short Type; };
     template<> struct MakeSigned<unsigned int> { typedef int Type; };
     template<> struct MakeSigned<unsigned long> { typedef long Type; };
+
+    #ifndef __WSTL_NO_64BIT_TYPES__
     template<> struct MakeSigned<unsigned long long> { typedef long long Type; };
+    #endif
 
     template<> 
     struct MakeSigned<wchar_t> {
@@ -2864,7 +2878,10 @@ namespace wstl {
     template<> struct MakeUnsigned<short> { typedef unsigned short Type; };
     template<> struct MakeUnsigned<int> { typedef unsigned int Type; };
     template<> struct MakeUnsigned<long> { typedef unsigned long Type; };
+
+    #ifndef __WSTL_NO_64BIT_TYPES__
     template<> struct MakeUnsigned<long long> { typedef unsigned long long Type; };
+    #endif
 
     template<> 
     struct MakeUnsigned<wchar_t> {

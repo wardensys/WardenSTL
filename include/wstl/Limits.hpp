@@ -837,6 +837,7 @@ namespace wstl {
         static __WSTL_CONSTEXPR__ unsigned long DenormalizedMin() __WSTL_NOEXCEPT__ { return 0UL; }
     };
 
+    #ifndef __WSTL_NO_64BIT_TYPES__
     // long long
 
     template<>
@@ -868,6 +869,7 @@ namespace wstl {
         static __WSTL_CONSTEXPR__ unsigned long long SignalingNaN() __WSTL_NOEXCEPT__ { return 0ULL; }
         static __WSTL_CONSTEXPR__ unsigned long long DenormalizedMin() __WSTL_NOEXCEPT__ { return 0ULL; }
     };
+    #endif
 
     // float
 
@@ -1104,6 +1106,7 @@ namespace wstl {
         template<typename T>
         const __WSTL_CONSTEXPR__ unsigned long __IntegralTypesLimitsUnsignedLong<T>::Max;
 
+        #ifndef __WSTL_NO_64BIT_TYPES__
         template<typename T = long long>
         struct __IntegralTypesLimitsLongLong : __IntegralTypesLimitsCommon<T> {
             static const __WSTL_CONSTEXPR__ long long Min = LLONG_MIN;
@@ -1127,6 +1130,7 @@ namespace wstl {
 
         template<typename T>
         const __WSTL_CONSTEXPR__ unsigned long long __IntegralTypesLimitsUnsignedLongLong<T>::Max;
+        #endif
     }
 
     /// @brief Provides an interface to query the limits of integral types in compile-time
@@ -1156,8 +1160,11 @@ namespace wstl {
     template<> struct IntegralLimits<unsigned int> : __private::__IntegralTypesLimitsUnsignedInteger<> {};
     template<> struct IntegralLimits<long> : __private::__IntegralTypesLimitsLong<> {};
     template<> struct IntegralLimits<unsigned long> : __private::__IntegralTypesLimitsUnsignedLong<> {};
+
+    #ifndef __WSTL_NO_64BIT_TYPES__
     template<> struct IntegralLimits<long long> : __private::__IntegralTypesLimitsLongLong<> {};
     template<> struct IntegralLimits<unsigned long long> : __private::__IntegralTypesLimitsUnsignedLongLong<> {};
+    #endif
 }
 
 #endif

@@ -482,8 +482,10 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::AlignmentOf<unsigned int>::Value, std::alignment_of<unsigned int>::value);
         CHECK_EQ(wstl::AlignmentOf<long>::Value, std::alignment_of<long>::value);
         CHECK_EQ(wstl::AlignmentOf<unsigned long>::Value, std::alignment_of<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::AlignmentOf<long long>::Value, std::alignment_of<long long>::value);
         CHECK_EQ(wstl::AlignmentOf<unsigned long long>::Value, std::alignment_of<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::AlignmentOf<float>::Value, std::alignment_of<float>::value);
         CHECK_EQ(wstl::AlignmentOf<double>::Value, std::alignment_of<double>::value);
         CHECK_EQ(wstl::AlignmentOf<Object>::Value, std::alignment_of<Object>::value);
@@ -496,8 +498,10 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::AlignmentOf<unsigned int>::Value, 4UL);
         CHECK_EQ(wstl::AlignmentOf<long>::Value, 8UL);
         CHECK_EQ(wstl::AlignmentOf<unsigned long>::Value, 8UL);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::AlignmentOf<long long>::Value, 8UL);
         CHECK_EQ(wstl::AlignmentOf<unsigned long long>::Value, 8UL);
+        #endif
         CHECK_EQ(wstl::AlignmentOf<float>::Value, 4UL);
         CHECK_EQ(wstl::AlignmentOf<double>::Value, 8UL);
         CHECK_EQ(wstl::AlignmentOf<Object>::Value, 4UL);
@@ -796,9 +800,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsIntegral<long>::Value, std::is_integral<long>::value);
         CHECK_EQ(wstl::IsIntegral<signed long>::Value, std::is_integral<signed long>::value);
         CHECK_EQ(wstl::IsIntegral<unsigned long>::Value, std::is_integral<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsIntegral<long long>::Value, std::is_integral<long long>::value);
         CHECK_EQ(wstl::IsIntegral<signed long long>::Value, std::is_integral<signed long long>::value);
         CHECK_EQ(wstl::IsIntegral<unsigned long long>::Value, std::is_integral<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsIntegral<const int>::Value, std::is_integral<const int>::value);
         CHECK_EQ(wstl::IsIntegral<volatile int>::Value, std::is_integral<volatile int>::value);
         CHECK_EQ(wstl::IsIntegral<const int>::Value, std::is_integral<const int>::value);
@@ -832,9 +838,11 @@ TEST_SUITE("TypeTraits") {
         CHECK(wstl::IsIntegral<long>::Value);
         CHECK(wstl::IsIntegral<signed long>::Value);
         CHECK(wstl::IsIntegral<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK(wstl::IsIntegral<long long>::Value);
         CHECK(wstl::IsIntegral<signed long long>::Value);
         CHECK(wstl::IsIntegral<unsigned long long>::Value);
+        #endif
         CHECK(wstl::IsIntegral<const int>::Value);
         CHECK(wstl::IsIntegral<volatile int>::Value);
         CHECK(wstl::IsIntegral<const int>::Value);
@@ -882,9 +890,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsFloatingPoint<long>::Value, std::is_floating_point<long>::value);
         CHECK_EQ(wstl::IsFloatingPoint<signed long>::Value, std::is_floating_point<signed long>::value);
         CHECK_EQ(wstl::IsFloatingPoint<unsigned long>::Value, std::is_floating_point<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsFloatingPoint<long long>::Value, std::is_floating_point<long long>::value);
         CHECK_EQ(wstl::IsFloatingPoint<signed long long>::Value, std::is_floating_point<signed long long>::value);
         CHECK_EQ(wstl::IsFloatingPoint<unsigned long long>::Value, std::is_floating_point<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsFloatingPoint<const int>::Value, std::is_floating_point<const int>::value);
         CHECK_EQ(wstl::IsFloatingPoint<volatile int>::Value, std::is_floating_point<volatile int>::value);
         CHECK_EQ(wstl::IsFloatingPoint<const volatile int>::Value, std::is_floating_point<const volatile int>::value);
@@ -920,9 +930,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_FALSE(wstl::IsFloatingPoint<long>::Value);
         CHECK_FALSE(wstl::IsFloatingPoint<signed long>::Value);
         CHECK_FALSE(wstl::IsFloatingPoint<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_FALSE(wstl::IsFloatingPoint<long long>::Value);
         CHECK_FALSE(wstl::IsFloatingPoint<signed long long>::Value);
         CHECK_FALSE(wstl::IsFloatingPoint<unsigned long long>::Value);
+        #endif
         CHECK_FALSE(wstl::IsFloatingPoint<const int>::Value);
         CHECK_FALSE(wstl::IsFloatingPoint<volatile int>::Value);
         CHECK_FALSE(wstl::IsFloatingPoint<const volatile int>::Value);
@@ -972,9 +984,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsArithmetic<long>::Value, std::is_arithmetic<long>::value);
         CHECK_EQ(wstl::IsArithmetic<signed long>::Value, std::is_arithmetic<signed long>::value);
         CHECK_EQ(wstl::IsArithmetic<unsigned long>::Value, std::is_arithmetic<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsArithmetic<long long>::Value, std::is_arithmetic<long long>::value);
         CHECK_EQ(wstl::IsArithmetic<signed long long>::Value, std::is_arithmetic<signed long long>::value);
         CHECK_EQ(wstl::IsArithmetic<unsigned long long>::Value, std::is_arithmetic<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsArithmetic<const int>::Value, std::is_arithmetic<const int>::value);
         CHECK_EQ(wstl::IsArithmetic<volatile int>::Value, std::is_arithmetic<volatile int>::value);
         CHECK_EQ(wstl::IsArithmetic<const int>::Value, std::is_arithmetic<const int>::value);
@@ -1006,9 +1020,11 @@ TEST_SUITE("TypeTraits") {
         CHECK(wstl::IsArithmetic<long>::Value);
         CHECK(wstl::IsArithmetic<signed long>::Value);
         CHECK(wstl::IsArithmetic<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK(wstl::IsArithmetic<long long>::Value);
         CHECK(wstl::IsArithmetic<signed long long>::Value);
         CHECK(wstl::IsArithmetic<unsigned long long>::Value);
+        #endif
         CHECK(wstl::IsArithmetic<const int>::Value);
         CHECK(wstl::IsArithmetic<volatile int>::Value);
         CHECK(wstl::IsArithmetic<const int>::Value);
@@ -1053,9 +1069,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsFundamental<long>::Value, std::is_fundamental<long>::value);
         CHECK_EQ(wstl::IsFundamental<signed long>::Value, std::is_fundamental<signed long>::value);
         CHECK_EQ(wstl::IsFundamental<unsigned long>::Value, std::is_fundamental<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsFundamental<long long>::Value, std::is_fundamental<long long>::value);
         CHECK_EQ(wstl::IsFundamental<signed long long>::Value, std::is_fundamental<signed long long>::value);
         CHECK_EQ(wstl::IsFundamental<unsigned long long>::Value, std::is_fundamental<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsFundamental<const int>::Value, std::is_fundamental<const int>::value);
         CHECK_EQ(wstl::IsFundamental<volatile int>::Value, std::is_fundamental<volatile int>::value);
         CHECK_EQ(wstl::IsFundamental<const int>::Value, std::is_fundamental<const int>::value);
@@ -1087,9 +1105,11 @@ TEST_SUITE("TypeTraits") {
         CHECK(wstl::IsFundamental<long>::Value);
         CHECK(wstl::IsFundamental<signed long>::Value);
         CHECK(wstl::IsFundamental<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK(wstl::IsFundamental<long long>::Value);
         CHECK(wstl::IsFundamental<signed long long>::Value);
         CHECK(wstl::IsFundamental<unsigned long long>::Value);
+        #endif
         CHECK(wstl::IsFundamental<const int>::Value);
         CHECK(wstl::IsFundamental<volatile int>::Value);
         CHECK(wstl::IsFundamental<const int>::Value);
@@ -1136,9 +1156,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsCompound<long>::Value, std::is_compound<long>::value);
         CHECK_EQ(wstl::IsCompound<signed long>::Value, std::is_compound<signed long>::value);
         CHECK_EQ(wstl::IsCompound<unsigned long>::Value, std::is_compound<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsCompound<long long>::Value, std::is_compound<long long>::value);
         CHECK_EQ(wstl::IsCompound<signed long long>::Value, std::is_compound<signed long long>::value);
         CHECK_EQ(wstl::IsCompound<unsigned long long>::Value, std::is_compound<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsCompound<const int>::Value, std::is_compound<const int>::value);
         CHECK_EQ(wstl::IsCompound<volatile int>::Value, std::is_compound<volatile int>::value);
         CHECK_EQ(wstl::IsCompound<const int>::Value, std::is_compound<const int>::value);
@@ -1170,9 +1192,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_FALSE(wstl::IsCompound<long>::Value);
         CHECK_FALSE(wstl::IsCompound<signed long>::Value);
         CHECK_FALSE(wstl::IsCompound<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_FALSE(wstl::IsCompound<long long>::Value);
         CHECK_FALSE(wstl::IsCompound<signed long long>::Value);
         CHECK_FALSE(wstl::IsCompound<unsigned long long>::Value);
+        #endif
         CHECK_FALSE(wstl::IsCompound<const int>::Value);
         CHECK_FALSE(wstl::IsCompound<volatile int>::Value);
         CHECK_FALSE(wstl::IsCompound<const int>::Value);
@@ -2190,9 +2214,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsSigned<long>::Value, std::is_signed<long>::value);
         CHECK_EQ(wstl::IsSigned<signed long>::Value, std::is_signed<signed long>::value);
         CHECK_EQ(wstl::IsSigned<unsigned long>::Value, std::is_signed<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsSigned<long long>::Value, std::is_signed<long long>::value);
         CHECK_EQ(wstl::IsSigned<signed long long>::Value, std::is_signed<signed long long>::value);
         CHECK_EQ(wstl::IsSigned<unsigned long long>::Value, std::is_signed<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsSigned<const int>::Value, std::is_signed<const int>::value);
         CHECK_EQ(wstl::IsSigned<volatile int>::Value, std::is_signed<volatile int>::value);
         CHECK_EQ(wstl::IsSigned<const int>::Value, std::is_signed<const int>::value);
@@ -2219,9 +2245,11 @@ TEST_SUITE("TypeTraits") {
         CHECK(wstl::IsSigned<long>::Value);
         CHECK(wstl::IsSigned<signed long>::Value);
         CHECK_FALSE(wstl::IsSigned<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK(wstl::IsSigned<long long>::Value);
         CHECK(wstl::IsSigned<signed long long>::Value);
         CHECK_FALSE(wstl::IsSigned<unsigned long long>::Value);
+        #endif
         CHECK(wstl::IsSigned<const int>::Value);
         CHECK(wstl::IsSigned<volatile int>::Value);
         CHECK(wstl::IsSigned<const int>::Value);
@@ -2253,9 +2281,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_EQ(wstl::IsUnsigned<long>::Value, std::is_unsigned<long>::value);
         CHECK_EQ(wstl::IsUnsigned<signed long>::Value, std::is_unsigned<signed long>::value);
         CHECK_EQ(wstl::IsUnsigned<unsigned long>::Value, std::is_unsigned<unsigned long>::value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_EQ(wstl::IsUnsigned<long long>::Value, std::is_unsigned<long long>::value);
         CHECK_EQ(wstl::IsUnsigned<signed long long>::Value, std::is_unsigned<signed long long>::value);
         CHECK_EQ(wstl::IsUnsigned<unsigned long long>::Value, std::is_unsigned<unsigned long long>::value);
+        #endif
         CHECK_EQ(wstl::IsUnsigned<const int>::Value, std::is_unsigned<const int>::value);
         CHECK_EQ(wstl::IsUnsigned<volatile int>::Value, std::is_unsigned<volatile int>::value);
         CHECK_EQ(wstl::IsUnsigned<const int>::Value, std::is_unsigned<const int>::value);
@@ -2279,9 +2309,11 @@ TEST_SUITE("TypeTraits") {
         CHECK_FALSE(wstl::IsUnsigned<long>::Value);
         CHECK_FALSE(wstl::IsUnsigned<signed long>::Value);
         CHECK(wstl::IsUnsigned<unsigned long>::Value);
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK_FALSE(wstl::IsUnsigned<long long>::Value);
         CHECK_FALSE(wstl::IsUnsigned<signed long long>::Value);
         CHECK(wstl::IsUnsigned<unsigned long long>::Value);
+        #endif
         CHECK_FALSE(wstl::IsUnsigned<const int>::Value);
         CHECK_FALSE(wstl::IsUnsigned<volatile int>::Value);
         CHECK_FALSE(wstl::IsUnsigned<const int>::Value);
@@ -2369,9 +2401,11 @@ TEST_SUITE("TypeTraits") {
         CHECK((wstl::IsSame<wstl::MakeSigned<long>::Type, std::make_signed<long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<signed long>::Type, std::make_signed<signed long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<unsigned long>::Type, std::make_signed<unsigned long>::type>::Value));
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK((wstl::IsSame<wstl::MakeSigned<long long>::Type, std::make_signed<long long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<signed long long>::Type, std::make_signed<signed long long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<unsigned long long>::Type, std::make_signed<unsigned long long>::type>::Value));
+        #endif
         CHECK((wstl::IsSame<wstl::MakeSigned<const unsigned int>::Type, std::make_signed<const unsigned int>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<volatile unsigned int>::Type, std::make_signed<volatile unsigned int>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<const unsigned int>::Type, std::make_signed<const unsigned int>::type>::Value));
@@ -2390,9 +2424,11 @@ TEST_SUITE("TypeTraits") {
         CHECK((wstl::IsSame<wstl::MakeSigned<long>::Type, signed long>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<signed long>::Type, signed long>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<unsigned long>::Type, signed long>::Value));
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK((wstl::IsSame<wstl::MakeSigned<long long>::Type, signed long long>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<signed long long>::Type, signed long long>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<unsigned long long>::Type, signed long long>::Value));
+        #endif
         CHECK((wstl::IsSame<wstl::MakeSigned<const unsigned int>::Type, const signed int>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<volatile unsigned int>::Type, volatile signed int>::Value));
         CHECK((wstl::IsSame<wstl::MakeSigned<const unsigned int>::Type, const signed int>::Value));
@@ -2426,9 +2462,11 @@ TEST_SUITE("TypeTraits") {
         CHECK((wstl::IsSame<wstl::MakeUnsigned<long>::Type, std::make_unsigned<long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<signed long>::Type, std::make_unsigned<signed long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<unsigned long>::Type, std::make_unsigned<unsigned long>::type>::Value));
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK((wstl::IsSame<wstl::MakeUnsigned<long long>::Type, std::make_unsigned<long long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<signed long long>::Type, std::make_unsigned<signed long long>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<unsigned long long>::Type, std::make_unsigned<unsigned long long>::type>::Value));
+        #endif
         CHECK((wstl::IsSame<wstl::MakeUnsigned<const int>::Type, std::make_unsigned<const int>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<volatile int>::Type, std::make_unsigned<volatile int>::type>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<const int>::Type, std::make_unsigned<const int>::type>::Value));
@@ -2447,9 +2485,11 @@ TEST_SUITE("TypeTraits") {
         CHECK((wstl::IsSame<wstl::MakeUnsigned<long>::Type, unsigned long>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<signed long>::Type, unsigned long>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<unsigned long>::Type, unsigned long>::Value));
+        #ifndef __WSTL_NO_64BIT_TYPES__
         CHECK((wstl::IsSame<wstl::MakeUnsigned<long long>::Type, unsigned long long>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<signed long long>::Type, unsigned long long>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<unsigned long long>::Type, unsigned long long>::Value));
+        #endif
         CHECK((wstl::IsSame<wstl::MakeUnsigned<const int>::Type, const unsigned int>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<volatile int>::Type, volatile unsigned int>::Value));
         CHECK((wstl::IsSame<wstl::MakeUnsigned<const int>::Type, const unsigned int>::Value));
