@@ -25,7 +25,7 @@ namespace wstl {
             typedef Base::ValueType ValueType;
 
             /// @brief Default constructor
-            __WSTL_CONSTEXPR14__ Pearson() : Base() {}
+            __WSTL_CONSTEXPR14__ Pearson()  {}
 
             /// @brief Constructor that initializes the hasher with a range of values
             /// @param first The beginning of the range
@@ -41,7 +41,7 @@ namespace wstl {
             /// @brief Pushes a value into the hasher
             /// @param value The value to be hashed
             void PushBack(ValueType value) {
-                static const __WSTL_CONSTEXPR__ uint8_t PERMUTATION_TABLE[256] = {
+                static const __WSTL_CONSTEXPR__ uint8_t permutationTable[256] = {
                     53, 11, 205, 219, 3, 76, 158, 70, 175, 217, 222, 197, 215, 111, 245, 201, 122, 110, 200, 
                     88, 104, 33, 38, 230, 7, 127, 119, 116, 0, 162, 106, 109, 153, 142, 83, 164, 96, 128, 194, 
                     90, 28, 234, 211, 163, 55, 220, 54, 32, 177, 50, 178, 150, 27, 233, 49, 79, 185, 59, 15, 
@@ -57,7 +57,7 @@ namespace wstl {
                     130, 232, 105, 80, 43, 180, 39, 126, 136, 152, 141, 134, 172, 85, 35
                 };
 
-                this->m_Hash = PERMUTATION_TABLE[this->m_Hash ^ value];
+                this->m_Hash = permutationTable[this->m_Hash ^ value];
             }
 
         private:

@@ -347,7 +347,7 @@ namespace wstl {
         struct __NthRootSearch<T, N, ROOT, U, ABS_N, LOW, HIGH, false> {
         private:
             // Find the middle value of the root for binary search
-            static const __WSTL_CONSTEXPR__ U Mid = LOW + (HIGH - LOW) / 2;
+            static const __WSTL_CONSTEXPR__ U Mid = LOW + ((HIGH - LOW) / 2);
             // Exponentiate the middle value to compare against number to see if it matches
             static const __WSTL_CONSTEXPR__ U MidPower = compile::Power<U, Mid, ROOT>::Value;
 

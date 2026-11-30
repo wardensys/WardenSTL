@@ -110,7 +110,10 @@ namespace wstl {
                 for(size_t i = 0; i < count; ++i) to[i] = from[i];
             }
             else if(destination > source) {
-                while(count--) to[count] = from[count];
+                while(count != 0U) {
+                    --count;
+                    to[count] = from[count];
+                }
             }
 
             return destination;
@@ -137,10 +140,11 @@ namespace wstl {
             const uint8_t* a = static_cast<const uint8_t*>(pointer1);
             const uint8_t* b = static_cast<const uint8_t*>(pointer2);
 
-            while(count--) {
+            while(count != 0U) {
                 if(*a != *b) return (*a < *b) ? -1 : 1;
                 ++a;
                 ++b;
+                --count;
             }
 
             return 0;
@@ -166,11 +170,12 @@ namespace wstl {
             #else
             const uint8_t* to = static_cast<const uint8_t*>(pointer);
 
-            while(count--) {
+            while(count != 0U) {
                 if(*to == static_cast<uint8_t>(value)) 
                     return const_cast<void*>(static_cast<const void*>(to));
 
                 ++to;
+                --count;
             }
 
             return NullPointer;
@@ -194,11 +199,12 @@ namespace wstl {
             #else
             uint8_t* to = static_cast<uint8_t*>(pointer);
 
-            while(count--) {
+            while(count != 0U) {
                 if(*to == static_cast<uint8_t>(value)) 
                     return static_cast<void*>(to);
 
                 ++to;
+                --count;
             }
 
             return NullPointer;

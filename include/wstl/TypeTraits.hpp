@@ -44,9 +44,13 @@
 
 namespace wstl {
     #ifdef __WSTL_CXX11__
+    // NOLINTBEGIN(readability-identifier-naming)
+
     /// @brief Type alias for STL naming support
     template<typename...>
     using void_t = void;
+
+    // NOLINTEND(readability-identifier-naming)
 
     template<typename...>
     using VoidType = void;
@@ -201,7 +205,7 @@ namespace wstl {
     /// @param count The number of typedefs to test for, maximum of 5
     /// @ingroup utilities
     #define WSTL_TYPEDEF_TEST_RESULT(function, type, count) \
-        sizeof(function<type>(__WSTL_NULLPTR_LIST__(count))) == sizeof(long)
+        sizeof(function<type>(__WSTL_NULLPTR_LIST__(count))) == sizeof(long) // NOLINT(bugprone-macro-parentheses)
 
     // Remove pointer
 
@@ -2454,7 +2458,7 @@ namespace wstl {
         static auto __TestDestructible(int) -> decltype(DeclareValue<T&>().~T(), long{});
         #else
         template<typename T>
-        static long __TestDestructible(char (*)[sizeof(((T*)0)->~T(), 1)]);
+        static long __TestDestructible(char (*)[sizeof(((T*)0)->~T(), 1)]); // NOLINT(bugprone-sizeof-expression)
         #endif
 
         template<typename>
@@ -3048,7 +3052,7 @@ namespace wstl {
         // Suppress warnings related to noexcept specification because without it everything was fine
         WSTL_DIAGNOSTIC_PUSH
 
-        #if defined(__WSTL_CLANG__)
+        #ifdef __WSTL_CLANG__
             WSTL_DIAGNOSTIC_IGNORE("-Wimplicit-int-conversion")
             WSTL_DIAGNOSTIC_IGNORE("-Wshorten-64-to-32")
         #elif defined(__WSTL_GCC__)
@@ -3063,8 +3067,8 @@ namespace wstl {
         constexpr auto __Invoke(Function&& function, Args&&... args) __WSTL_NOEXCEPT_EXPR__(
             noexcept((__Forward<Function>(function))(__Forward<Args>(args)...))
         ) -> EnableIfType<!IsMemberPointer<Function>::Value, 
-        decltype((__Forward<Function>(function))(__Forward<Args>(args)...))> {
-            return (__Forward<Function>(function))(__Forward<Args>(args)...);
+        decltype(__Forward<Function>(function)(__Forward<Args>(args)...))> {
+            return __Forward<Function>(function)(__Forward<Args>(args)...);
         }
 
         // Member function pointer, object

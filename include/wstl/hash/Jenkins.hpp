@@ -27,7 +27,7 @@ namespace wstl {
             typedef Base::ValueType ValueType;
 
             /// @brief Default constructor
-            __WSTL_CONSTEXPR14__ Jenkins() : Base() {}
+            __WSTL_CONSTEXPR14__ Jenkins()  {}
 
             /// @brief Constructor that initializes the hasher with a range of values
             /// @param first The beginning of the range
@@ -45,8 +45,8 @@ namespace wstl {
             /// @throws `LogicError` if the hasher is already finalized
             __WSTL_CONSTEXPR14__ void PushBack(ValueType value) {
                 this->m_Hash += value;
-                this->m_Hash += (this->m_Hash << 10);
-                this->m_Hash ^= (this->m_Hash >> 6);
+                this->m_Hash += (this->m_Hash << 10U);
+                this->m_Hash ^= (this->m_Hash >> 6U);
             }
 
         private:
@@ -55,9 +55,9 @@ namespace wstl {
             /// @brief Finalizes the hash value
             __WSTL_CONSTEXPR14__ HashType Finalize() const {
                 HashType result = this->m_Hash;
-                result += (result << 3);
-                result ^= (result >> 11);
-                result += (result << 15);
+                result += (result << 3U);
+                result ^= (result >> 11U);
+                result += (result << 15U);
 
                 return result;
             }

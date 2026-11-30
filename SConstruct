@@ -23,6 +23,14 @@ AddOption(
     help="C++ standard to use: 98, 03, 11, 14, 17, 20 (default is C++11)"
 )
 
+AddOption(
+    '--linter-autofix',
+    dest='linter_autofix',
+    action='store_true',
+    default=False,
+    help='Automatically apply clang-tidy fixes'
+)
+
 compiler = GetOption('compiler')
 cppstd = GetOption('cppstd')
 
@@ -136,7 +144,7 @@ env.AlwaysBuild(env.Alias('test', tests))
 
 env.AlwaysBuild(env.Alias(
     'run_test', 
-    tests, 
+    tests,
     env.Action(lambda target, source, env: env.Execute(str(source[0])), cmdstr="Running tests..."))
 )
 
@@ -144,7 +152,7 @@ env.Depends(tests, cdb)
 
 # Syntax checks
 
-if 'syntax_check' in COMMAND_LINE_TARGETS:
+if 'syntax_check' in COMMAND_LINE_TARGETS or 'cdb' in COMMAND_LINE_TARGETS:
     syntaxEnv = env.Clone(
         CXXCOMSTR = 'Syntax checking [$SOURCE]',
         CXXCOM = '$CXX $CXXFLAGS $CCFLAGS $_CCCOMCOM $SOURCES'
@@ -158,3 +166,20 @@ if 'syntax_check' in COMMAND_LINE_TARGETS:
     syntaxChecks = syntaxEnv.Object([*syntaxSource, *testSource])
 
     env.Alias('syntax_check', syntaxChecks)
+
+# Linter
+
+def RunClangTidy(target: list[Node], source: list[Node], env: Environment):
+    '''
+    Runs clang-tidy for specified source files
+    '''
+    fixFlag = '--fix' if GetOption('linter_autofix') else ''
+
+    command = ['clang-tidy', '-p', '.vscode', '--export-fixes=build/clang-tidy-fixes.yaml', fixFlag]
+    command.extend([str(s) for s in source])
+
+    return env.Execute(' '.join(command), None)
+
+linterSource = env.Glob('tests/syntax_checks/*.t.cpp')
+
+env.AlwaysBuild(env.Alias('linter', linterSource, env.Action(RunClangTidy, cmdstr='Running clang-tidy...')))

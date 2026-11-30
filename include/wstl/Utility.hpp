@@ -144,7 +144,7 @@ namespace wstl {
         /// @brief Move constructor - moves from pair of the same types
         /// @param other Pair to move from
         /// @since C++11
-        constexpr Pair(Pair&& other) : First(Move(other.First)), 
+        constexpr Pair(Pair&& other) __WSTL_NOEXCEPT__ : First(Move(other.First)), 
             Second(Move(other.Second)) {}
 
         /// @brief Templated move constructor - moves from pair of potentially different types

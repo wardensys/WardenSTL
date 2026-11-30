@@ -38,6 +38,8 @@ namespace wstl {
 
         // Functor with typedefs, no arguments
 
+        // NOLINTBEGIN(readability-simplify-boolean-expr)
+
         template<typename T>
         struct __FunctionTraits<T, typename EnableIf<
             WSTL_TYPEDEF_TEST_RESULT(__TestResultType, T, 1) && 
@@ -185,6 +187,8 @@ namespace wstl {
             WSTL_TYPEDEF_TEST_RESULT(__TestResultType, T, 1) && 
             WSTL_TYPEDEF_TEST_RESULT(__TestFunctionArg2, T, 2)>::Type
         >::IsVariadic;
+
+        // NOLINTEND(readability-simplify-boolean-expr)
 
         #ifdef __WSTL_CXX11__
         // Free function

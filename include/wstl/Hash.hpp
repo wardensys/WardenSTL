@@ -25,7 +25,7 @@ namespace wstl {
         template<typename T>
         __WSTL_CONSTEXPR14__ typename EnableIf<sizeof(T) == 2, size_t>::Type __GenericHash(const uint8_t* first, const uint8_t* last) {
             uint32_t hash = hash::FNV1a_32(first, last);
-            return static_cast<size_t>(hash ^ (hash >> 16));
+            return static_cast<size_t>(hash ^ (hash >> 16U));
         }
 
         template<typename T>
@@ -50,8 +50,8 @@ namespace wstl {
             __HashBase& operator=(const __HashBase&);
 
             #ifdef __WSTL_CXX11__
-            __HashBase(__HashBase&&);
-            __HashBase& operator=(__HashBase&&);
+            __HashBase(__HashBase&&) __WSTL_NOEXCEPT__;
+            __HashBase& operator=(__HashBase&&) __WSTL_NOEXCEPT__;
             #endif
         };
     }

@@ -69,7 +69,7 @@ namespace wstl {}
 
 // Define all C++ version for Doxygen for proper documentation
 
-#if defined(__DOXYGEN__)
+#ifdef __DOXYGEN__
     #define __WSTL_CXX11__
     #define __WSTL_CXX14__
     #define __WSTL_CXX17__
@@ -79,7 +79,7 @@ namespace wstl {}
 
 // Compiler defines (ones that are supported)
 
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 #define __WSTL_MSVC__
 #define __WSTL_SUPPORTED_COMPILER__
 
@@ -96,7 +96,7 @@ namespace wstl {}
 #define __WSTL_SUPPORTED_COMPILER__
 #endif
 
-#if defined(__has_builtin)
+#ifdef __has_builtin
 #define __WSTL_HAS_BUILTIN__(x) __has_builtin(x)
 #else
 #define __WSTL_HAS_BUILTIN__(x) 0
@@ -108,7 +108,7 @@ namespace wstl {}
 
 // C++11 features
 
-#if defined(__WSTL_CXX11__)
+#ifdef __WSTL_CXX11__
     #define __WSTL_CONSTEXPR__ constexpr
     #define __WSTL_CONSTEXPR11__ constexpr
     #define __WSTL_FINAL__ final
@@ -120,7 +120,7 @@ namespace wstl {}
     #define __WSTL_ENUM_CLASS_TYPE__(name, type) enum class name : type
     #define __WSTL_NORETURN__ [[noreturn]]
 
-    #if defined(__WSTL_EXCEPTIONS__)
+    #ifdef __WSTL_EXCEPTIONS__
         #define __WSTL_NOEXCEPT__ noexcept
         #define __WSTL_NOEXCEPT_EXPR__(...) noexcept(__VA_ARGS__)
     #else
@@ -156,7 +156,7 @@ namespace wstl {}
 
 // C++14 features
 
-#if defined(__WSTL_CXX14__)
+#ifdef __WSTL_CXX14__
     #define __WSTL_CONSTEXPR14__ constexpr
     #define __WSTL_DEPRECATED__ [[deprecated]]
     #define __WSTL_DEPRECATED_REASON__(reason) [[deprecated(reason)]]
@@ -177,7 +177,7 @@ namespace wstl {}
 
 // C++17 features
 
-#if defined(__WSTL_CXX17__)
+#ifdef __WSTL_CXX17__
     #define __WSTL_CONSTEXPR17__ constexpr
     #define __WSTL_IF_CONSTEXPR__ constexpr
     #define __WSTL_NODISCARD__ [[nodiscard]]
@@ -206,7 +206,7 @@ namespace wstl {}
 
 // C++20 features
 
-#if defined(__WSTL_CXX20__)
+#ifdef __WSTL_CXX20__
     #define __WSTL_CONSTEXPR20__ constexpr
     #define __WSTL_LIKELY__ [[likely]]
     #define __WSTL_UNLIKELY__ [[unlikely]]
@@ -341,6 +341,6 @@ namespace wstl {}
 /// @brief A macro to mark a variable as unused, preventing compiler warnings about unused variables
 /// @param x The variable to mark as unused
 /// @ingroup utilities
-#define WSTL_UNUSED(x) ((void) x)
+#define WSTL_UNUSED(x) ((void) (x))
 
 #endif

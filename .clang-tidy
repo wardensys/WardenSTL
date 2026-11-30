@@ -1,0 +1,56 @@
+Checks: >
+    -*,
+    bugprone-*,
+    clang-analyzer-*,
+    performance-*,
+    portability-*,
+    readability-*,
+    modernize-use-noexcept,
+    -bugprone-reserved-identifier,
+    -bugprone-easily-swappable-parameters,
+    -bugprone-return-const-ref-from-parameter,
+    -bugprone-std-exception-baseclass,
+    -performance-enum-size,
+    -readability-identifier-length,
+    -readability-braces-around-statements,
+    -readability-named-parameter,
+    -readability-trailing-comma,
+    -readability-inconsistent-ifelse-braces,
+    -readability-magic-numbers,
+    -bugprone-derived-method-shadowing-base-method,
+    -bugprone-inc-dec-in-conditions,
+    -bugprone-crtp-constructor-accessibility,
+    -portability-template-virtual-member-function,
+    -readability-avoid-nested-conditional-operator,
+    -readability-else-after-return
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'include/wstl/.*'
+SystemHeaders: false
+FormatStyle: none
+
+CheckOptions:
+    readability-identifier-naming.ClassCase: CamelCase
+    readability-identifier-naming.LocalVariableCase: camelBack
+    readability-identifier-naming.ParameterCase: camelBack
+    readability-identifier-naming.UnionCase: CamelCase
+    readability-identifier-naming.TypedefCase: CamelCase
+    readability-identifier-naming.TypeAliasCase: CamelCase
+    readability-identifier-naming.StructCase: CamelCase
+    readability-identifier-naming.EnumCase: CamelCase
+    readability-identifier-naming.FunctionCase: CamelCase
+    readability-identifier-naming.MethodCase: CamelCase
+    readability-identifier-naming.PrivateMemberCase: CamelCase
+    readability-identifier-naming.PrivateMemberPrefix: m_
+    readability-identifier-naming.EnumConstantCase: UPPER_CASE
+    readability-identifier-naming.NamespaceCase: lower_case
+    readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+    readability-identifier-naming.ClassIgnoredRegexp: '^__.*'
+    readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^__.*'
+    readability-identifier-naming.StructIgnoredRegexp: '^__.*'
+    readability-identifier-naming.FunctionIgnoredRegexp: '^__.*'
+    readability-identifier-naming.PrivateMethodIgnoredRegexp: '^__.*'
+    readability-identifier-naming.TypedefIgnoredRegexp: '^__.*'
+    readability-identifier-naming.TypeAliasIgnoredRegexp: '^__.*'
+    readability-identifier-naming.NamespaceIgnoredRegexp: '^__private$'
+

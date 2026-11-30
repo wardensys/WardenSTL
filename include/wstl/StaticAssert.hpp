@@ -38,7 +38,7 @@ namespace wstl {
 
         template<typename T>
         struct __StaticAssertFalse {
-            enum { Value = false };
+            enum { Value = false }; // NOLINT(readability-identifier-naming)
         };
     }
 }

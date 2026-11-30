@@ -22,8 +22,12 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/types/byte
     enum class Byte : unsigned char {};
 
+    // NOLINTBEGIN(readability-identifier-naming)
+
     /// @brief Type alias for STL naming support
     using byte = Byte;
+
+    // NOLINTEND(readability-identifier-naming)
     #else
     /// @brief A class representing a byte, which is an unsigned char type
     /// @warning In C++98 arithmetic and comparion operations involving integral types cannot be properly constrained
@@ -69,8 +73,12 @@ namespace wstl {
         unsigned char m_Value;
     };
 
+    // NOLINTBEGIN(readability-identifier-naming)
+
     /// @brief Type alias for STL naming support
     typedef Byte byte;
+
+    // NOLINTEND(readability-identifier-naming)
     #endif
 
     // To integer
@@ -104,19 +112,19 @@ namespace wstl {
 
     // Bitwise operators
 
-    inline __WSTL_CONSTEXPR__ Byte operator|(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR__ Byte operator|(Byte a, Byte b) __WSTL_NOEXCEPT__ {
         return Byte(static_cast<unsigned int>(a) | static_cast<unsigned int>(b));
     }
 
-    inline __WSTL_CONSTEXPR__ Byte operator&(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR__ Byte operator&(Byte a, Byte b) __WSTL_NOEXCEPT__ {
         return Byte(static_cast<unsigned int>(a) & static_cast<unsigned int>(b));
     }
 
-    inline __WSTL_CONSTEXPR__ Byte operator^(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR__ Byte operator^(Byte a, Byte b) __WSTL_NOEXCEPT__ {
         return Byte(static_cast<unsigned int>(a) ^ static_cast<unsigned int>(b));
     }
 
-    inline __WSTL_CONSTEXPR__ Byte operator~(Byte b) __WSTL_NOEXCEPT__ {
+    __WSTL_CONSTEXPR__ Byte operator~(Byte b) __WSTL_NOEXCEPT__ {
         return Byte(~static_cast<unsigned int>(b));
     }
 

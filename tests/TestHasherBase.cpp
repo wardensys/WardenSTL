@@ -111,7 +111,7 @@ TEST_SUITE("HasherBase") {
         CHECK_EQ(hasher.Value(), 330);
 
         // The following lines should fail with a compilation error
-        // int earr[] = {1, 2, 3, 4, 5};
+        // uint8_t earr[] = {1, 2, 3, 4, 5};
         // hasher.Append(earr, earr + 5);
         // wstl::Array<int, 5> econt = {10, 20, 30, 40, 50};
         // hasher.Append(econt);
@@ -172,7 +172,7 @@ TEST_SUITE("HasherBase") {
     }
 
     TEST_CASE("Inserter") {
-        int arr[] = {1, 2, 3, 4, 5};
+        uint8_t arr[] = {1, 2, 3, 4, 5};
         TestHasher<uint32_t> hasher;
 
         std::copy(arr, arr + 5, hasher.Inserter());

@@ -396,7 +396,7 @@ namespace wstl {
     /// @ingroup tuple
     /// @see https://en.cppreference.com/w/cpp/utility/tuple/get
     template<size_t Index, typename... Types>
-    constexpr inline TupleElementType<Index, Tuple<Types...>>& Get(Tuple<Types...>& tuple) __WSTL_NOEXCEPT__ {
+    constexpr TupleElementType<Index, Tuple<Types...>>& Get(Tuple<Types...>& tuple) __WSTL_NOEXCEPT__ {
         WSTL_STATIC_ASSERT(Index < sizeof...(Types), "Index out of bounds");
         return __private::__TupleGet<Index>::Get(tuple);
     }
@@ -408,7 +408,7 @@ namespace wstl {
     /// @ingroup tuple
     /// @see https://en.cppreference.com/w/cpp/utility/tuple/get
     template<size_t Index, typename... Types>
-    constexpr inline const TupleElementType<Index, Tuple<Types...>>& Get(const Tuple<Types...>& tuple) __WSTL_NOEXCEPT__ {
+    constexpr const TupleElementType<Index, Tuple<Types...>>& Get(const Tuple<Types...>& tuple) __WSTL_NOEXCEPT__ {
         WSTL_STATIC_ASSERT(Index < sizeof...(Types), "Index out of bounds");
         return __private::__TupleGet<Index>::Get(tuple);
     }
@@ -420,7 +420,7 @@ namespace wstl {
     /// @ingroup tuple
     /// @see https://en.cppreference.com/w/cpp/utility/tuple/get
     template<size_t Index, typename... Types>
-    constexpr inline TupleElementType<Index, Tuple<Types...>>&& Get(Tuple<Types...>&& tuple) __WSTL_NOEXCEPT__ {
+    constexpr TupleElementType<Index, Tuple<Types...>>&& Get(Tuple<Types...>&& tuple) __WSTL_NOEXCEPT__ {
         WSTL_STATIC_ASSERT(Index < sizeof...(Types), "Index out of bounds");
         return __private::__TupleGet<Index>::Get(Move(tuple));
     }
@@ -432,7 +432,7 @@ namespace wstl {
     /// @ingroup tuple
     /// @see https://en.cppreference.com/w/cpp/utility/tuple/get
     template<size_t Index, typename... Types>
-    constexpr inline const TupleElementType<Index, Tuple<Types...>>&& Get(const Tuple<Types...>&& tuple) __WSTL_NOEXCEPT__ {
+    constexpr const TupleElementType<Index, Tuple<Types...>>&& Get(const Tuple<Types...>&& tuple) __WSTL_NOEXCEPT__ {
         WSTL_STATIC_ASSERT(Index < sizeof...(Types), "Index out of bounds");
         return __private::__TupleGet<Index>::Get(Move(tuple));
     }

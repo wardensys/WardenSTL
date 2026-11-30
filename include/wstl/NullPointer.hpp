@@ -74,9 +74,13 @@ namespace wstl {
     #endif
     
     static const __WSTL_CONSTEXPR__ NullPointerType NullPointer = __WSTL_NULLPTR__;
-    
+
+    // NOLINTBEGIN(readability-identifier-naming)
+
     /// @brief Type alias for STL naming support
     typedef NullPointerType nullptr_t;
+
+    // NOLINTEND(readability-identifier-naming)
 }
 
 #endif

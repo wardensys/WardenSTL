@@ -40,6 +40,37 @@
             }
         },
         {
+            "label": "Run Linter",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "linter",
+                "--cppstd=${input:cppStandard}",
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "close": false
+            }
+        },
+        {
+            "label": "Run Linter (apply fixes)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "linter",
+                "--cppstd=${input:cppStandard}",
+                "--linter-autofix"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "close": false
+            }
+        },
+        {
             "label": "Build",
             "type": "shell",
             "command": "scons",

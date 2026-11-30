@@ -168,14 +168,14 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        __WSTL_CONSTEXPR14__ Function& operator=(const Function& other) {
+        __WSTL_CONSTEXPR14__ Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             return *this;
         }
 
         /// @brief Move assignment operator
         /// @param other Another `Function` object to move from
-        __WSTL_CONSTEXPR14__ Function& operator=(Function&& other) {
+        __WSTL_CONSTEXPR14__ Function& operator=(Function&& other) __WSTL_NOEXCEPT__ {
             if(this != &other) {
                 m_Function = other.m_Function;
                 other.m_Function = nullptr;
@@ -264,7 +264,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        __WSTL_CONSTEXPR14__ Function& operator=(const Function& other) {
+        __WSTL_CONSTEXPR14__ Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -272,7 +272,7 @@ namespace wstl {
 
         /// @brief Move assignment operator
         /// @param other Another `Function` object to move from
-        __WSTL_CONSTEXPR14__ Function& operator=(Function&& other) {
+        __WSTL_CONSTEXPR14__ Function& operator=(Function&& other) __WSTL_NOEXCEPT__ {
             if(this != &other) {
                 m_Function = other.m_Function;
                 m_Object = other.m_Object;
@@ -366,7 +366,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        __WSTL_CONSTEXPR14__ Function& operator=(const Function& other) {
+        __WSTL_CONSTEXPR14__ Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
 
@@ -375,7 +375,7 @@ namespace wstl {
 
         /// @brief Move assignment operator
         /// @param other Another `Function` object to move from
-        __WSTL_CONSTEXPR14__ Function& operator=(Function&& other) {
+        __WSTL_CONSTEXPR14__ Function& operator=(Function&& other) __WSTL_NOEXCEPT__ {
             if(this != &other) {
                 m_Function = other.m_Function;
                 m_Object = other.m_Object;
@@ -506,7 +506,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             return *this;
         }
@@ -584,7 +584,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -666,7 +666,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -787,7 +787,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             return *this;
         }
@@ -863,7 +863,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -944,7 +944,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -1064,7 +1064,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             return *this;
         }
@@ -1139,7 +1139,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -1219,7 +1219,7 @@ namespace wstl {
 
         /// @brief Copy assignment operator
         /// @param other Another `Function` object to copy from
-        Function& operator=(const Function& other) {
+        Function& operator=(const Function& other) { // NOLINT(bugprone-unhandled-self-assignment)
             m_Function = other.m_Function;
             m_Object = other.m_Object;
             return *this;
@@ -1347,6 +1347,7 @@ namespace wstl {
     InvokeReturn(Function&& function, Args&&... args) __WSTL_NOEXCEPT_EXPR__(
         noexcept(Invoke(Forward<Function>(function), Forward<Args>(args)...))
     ) {
+        // NOLINTNEXTLINE(readability-avoid-return-with-void-value)
         return (void) Invoke(Forward<Function>(function), Forward<Args>(args)...);
     }
 
@@ -1437,7 +1438,7 @@ namespace wstl {
         
         /// @brief Copy assignment operator
         /// @param other Reference wrapper to copy from
-        ReferenceWrapper& operator=(const ReferenceWrapper& other) __WSTL_NOEXCEPT__ {
+        ReferenceWrapper& operator=(const ReferenceWrapper& other) __WSTL_NOEXCEPT__ { // NOLINT(bugprone-unhandled-self-assignment)
             this->m_Pointer = other.m_Pointer;
             return *this;
         }
@@ -1476,7 +1477,7 @@ namespace wstl {
         
         /// @brief Copy assignment operator
         /// @param other Reference wrapper to copy from
-        __WSTL_CONSTEXPR14__ ReferenceWrapper& operator=(const ReferenceWrapper& other) __WSTL_NOEXCEPT__ {
+        __WSTL_CONSTEXPR14__ ReferenceWrapper& operator=(const ReferenceWrapper& other) __WSTL_NOEXCEPT__ { // NOLINT(bugprone-unhandled-self-assignment)
             m_Pointer = other.m_Pointer;
             return *this;
         }

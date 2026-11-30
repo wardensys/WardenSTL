@@ -86,6 +86,8 @@ namespace wstl {
             }
         };
 
+        // NOLINTBEGIN(readability-identifier-naming)
+
         /// @brief Type alias for 32-bit FNV-1 hash
         /// @ingroup hash
         typedef FNV1<uint32_t> FNV1_32;
@@ -95,6 +97,8 @@ namespace wstl {
         /// @ingroup hash
         typedef FNV1<uint64_t> FNV1_64;
         #endif
+
+        // NOLINTEND(readability-identifier-naming)
 
         // FNV1a
 
@@ -147,6 +151,8 @@ namespace wstl {
             }
         };
 
+        // NOLINTBEGIN(readability-identifier-naming)
+
         /// @brief Type alias for 32-bit FNV-1a hash
         /// @ingroup hash
         typedef FNV1a<uint32_t> FNV1a_32;
@@ -156,6 +162,8 @@ namespace wstl {
         /// @ingroup hash
         typedef FNV1a<uint64_t> FNV1a_64;
         #endif
+
+        // NOLINTEND(readability-identifier-naming)
     }
 }
 

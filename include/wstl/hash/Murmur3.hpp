@@ -119,6 +119,8 @@ namespace wstl {
             static const __WSTL_CONSTEXPR__ __WSTL_INLINE_VARIABLE__ HashType ROTATE2 = 13UL;
         };
 
+        // NOLINTBEGIN(readability-identifier-naming)
+
         /// @brief Type alias for 32-bit Murmur3 hash
         /// @ingroup hash
         typedef Murmur3<uint32_t> Murmur3_32;
@@ -128,6 +130,8 @@ namespace wstl {
         /// @ingroup hash
         typedef Murmur3<uint64_t> Murmur3_64;
         #endif
+
+        // NOLINTEND(readability-identifier-naming)
     }
 }
 

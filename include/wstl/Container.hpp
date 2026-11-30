@@ -407,7 +407,7 @@ namespace wstl {
     class TypedContainerBase<void, T> : public ContainerBase<> {
     public:
         typedef T ValueType;
-        typedef typename ContainerBase<>::SizeType SizeType;
+        typedef ContainerBase<>::SizeType SizeType;
         typedef ptrdiff_t DifferenceType;
         typedef ValueType& ReferenceType;
         typedef const ValueType& ConstReferenceType;
@@ -429,6 +429,8 @@ namespace wstl {
 // Macro for range-based loop compatibility for containers
 
 #ifdef __WSTL_CXX11__
+// NOLINTBEGIN(bugprone-macro-parentheses)
+
 /// @brief Macro that defines hidden friend functions `begin` and `end` for a container type, 
 /// allowing it to be used in range-based for loops, must be used inside the container class definition
 /// @param type The container class to define the functions for
@@ -438,6 +440,8 @@ namespace wstl {
     friend __WSTL_CONSTEXPR__ typename type::ConstIterator begin(const type& x) { return x.Begin(); } \
     friend __WSTL_CONSTEXPR__ typename type::Iterator end(type& x) { return x.End(); } \
     friend __WSTL_CONSTEXPR__ typename type::ConstIterator end(const type& x) { return x.End(); }
+
+// NOLINTEND(bugprone-macro-parentheses)
 #else
 /// @brief Macro that defines hidden friend functions `begin` and `end` for a container type, 
 /// allowing it to be used in range-based for loops, must be used inside the container class definition.

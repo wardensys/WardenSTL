@@ -116,7 +116,7 @@ namespace wstl {
         typedef Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ XORChecksum() : Base() {}
+        __WSTL_CONSTEXPR14__ XORChecksum()  {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
@@ -200,7 +200,7 @@ namespace wstl {
         typedef Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ ParityChecksum() : Base() {}
+        __WSTL_CONSTEXPR14__ ParityChecksum()  {}
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range

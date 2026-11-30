@@ -1449,7 +1449,7 @@ namespace wstl {
     template<typename T>
     __WSTL_NODISCARD__ __WSTL_CONSTEXPR__
     inline const T& Clamp(const T& value, const T& low, const T& high) {
-        return (value < low) ? low : (high < value) ? high : value;
+        return (value < low) ? low : ((high < value) ? high : value);
     }
 
     /// @brief Returns specified value if in range, otherwise the nearest boundary using a comparator
@@ -1463,7 +1463,7 @@ namespace wstl {
     template<typename T, typename Compare>
     __WSTL_NODISCARD__ __WSTL_CONSTEXPR__
     inline const T& Clamp(const T& value, const T& low, const T& high, Compare compare) {
-        return compare(value, low) ? low : compare(high, value) ? high : value;
+        return compare(value, low) ? low : (compare(high, value) ? high : value);
     }
 
     namespace compile {

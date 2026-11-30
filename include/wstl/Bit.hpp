@@ -171,7 +171,7 @@ namespace wstl {
         return _byteswap_ulong(value);
         #else
         value = (value >> 24) | ((value >> 8) & 0x0000FF00UL) | ((value << 8) & 0x00FF0000) | (value << 24);
-        return static_cast<T>(value);
+        return value;
         #endif
     }
 
@@ -486,7 +486,7 @@ namespace wstl {
 
     namespace __private {
         template<typename T, T N, uint_least8_t Count = 0, bool = (N == 0),
-        bool = ((N & (T(1) << (sizeof(T) * CHAR_BIT - 1))) != 0)>
+        bool = ((N & (T(1) << ((sizeof(T) * CHAR_BIT) - 1))) != 0)>
         struct __CountLeftZero;
 
         // All bits are clear
@@ -917,8 +917,8 @@ namespace wstl {
     #endif
 
     namespace __private {
-        template<typename T, T N, uint_least8_t Count = 0, bool = (N == T(~0)),
-        bool = ((N & (T(1) << (sizeof(T) * CHAR_BIT - 1))) != 0)>
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == ~T(0)),
+        bool = ((N & (T(1) << ((sizeof(T) * CHAR_BIT) - 1))) != 0)>
         struct __CountLeftOne;
 
         // All bits are set
@@ -1150,7 +1150,7 @@ namespace wstl {
     #endif
 
     namespace __private {
-        template<typename T, T N, uint_least8_t Count = 0, bool = (N == T(~0)),
+        template<typename T, T N, uint_least8_t Count = 0, bool = (N == ~T(0)),
         bool = ((N & T(1)) != 0)>
         struct __CountRightOne;
 
@@ -1442,7 +1442,7 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value) & 1;
         #else
-        value ^= value >> 4U;
+        value ^= value >> 4U; // NOLINT(bugprone-signed-bitwise)
         value &= 0x0FU;
         return (0x6996U >> value) & 1U;
         #endif
