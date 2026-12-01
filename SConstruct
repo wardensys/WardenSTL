@@ -182,4 +182,11 @@ def RunClangTidy(target: list[Node], source: list[Node], env: Environment):
 
 linterSource = env.Glob('tests/syntax_checks/*.t.cpp')
 
-env.AlwaysBuild(env.Alias('linter', linterSource, env.Action(RunClangTidy, cmdstr='Running clang-tidy...')))
+linter = env.Alias(
+    'linter', 
+    linterSource, 
+    env.Action(RunClangTidy, cmdstr='Running clang-tidy...')
+)
+
+env.Depends(linter, cdb)
+env.AlwaysBuild(linter)
