@@ -753,47 +753,47 @@ namespace wstl {
         #else
         template<typename T = void>
         struct __MathConstants {
-            static const __WSTL_CONSTEXPR__ double PI;
-            static const __WSTL_CONSTEXPR__ double PI_RECIRPOCAL;
-            static const __WSTL_CONSTEXPR__ double PI_SQUARED;
-            static const __WSTL_CONSTEXPR__ double E;
-            static const __WSTL_CONSTEXPR__ double E_RECIPROCAL;
-            static const __WSTL_CONSTEXPR__ double E_SQUARED;
-            static const __WSTL_CONSTEXPR__ double ROOT2;
-            static const __WSTL_CONSTEXPR__ double ROOT2_RECIPROCAL;
-            static const __WSTL_CONSTEXPR__ double EULER;
-            static const __WSTL_CONSTEXPR__ double GOLDEN_RATIO;
+            static const double PI;
+            static const double PI_RECIRPOCAL;
+            static const double PI_SQUARED;
+            static const double E;
+            static const double E_RECIPROCAL;
+            static const double E_SQUARED;
+            static const double ROOT2;
+            static const double ROOT2_RECIPROCAL;
+            static const double EULER;
+            static const double GOLDEN_RATIO;
         };
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::PI = 3.14159265358979;
+        const double __MathConstants<T>::PI = 3.14159265358979;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::PI_RECIRPOCAL = 0.31830988618379;
+        const double __MathConstants<T>::PI_RECIRPOCAL = 0.31830988618379;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::PI_SQUARED = 9.86960440108936;
+        const double __MathConstants<T>::PI_SQUARED = 9.86960440108936;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::E = 2.71828182845905;
+        const double __MathConstants<T>::E = 2.71828182845905;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::E_RECIPROCAL = 0.36787944117144;
+        const double __MathConstants<T>::E_RECIPROCAL = 0.36787944117144;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::E_SQUARED = 7.38905609893065;
+        const double __MathConstants<T>::E_SQUARED = 7.38905609893065;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::ROOT2 = 1.41421356237310;
+        const double __MathConstants<T>::ROOT2 = 1.41421356237310;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::ROOT2_RECIPROCAL = 0.70710678118655;
+        const double __MathConstants<T>::ROOT2_RECIPROCAL = 0.70710678118655;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::EULER = 0.57721566490153;
+        const double __MathConstants<T>::EULER = 0.57721566490153;
 
         template<typename T>
-        const __WSTL_CONSTEXPR__ double __MathConstants<T>::GOLDEN_RATIO = 1.61803398874989;
+        const double __MathConstants<T>::GOLDEN_RATIO = 1.61803398874989;
         #endif
     }
 

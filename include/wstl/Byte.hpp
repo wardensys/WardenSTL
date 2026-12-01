@@ -112,19 +112,19 @@ namespace wstl {
 
     // Bitwise operators
 
-    __WSTL_CONSTEXPR__ Byte operator|(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+    inline __WSTL_CONSTEXPR__ Byte operator|(Byte a, Byte b) __WSTL_NOEXCEPT__ {
         return Byte(static_cast<unsigned int>(a) | static_cast<unsigned int>(b));
     }
 
-    __WSTL_CONSTEXPR__ Byte operator&(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+    inline __WSTL_CONSTEXPR__ Byte operator&(Byte a, Byte b) __WSTL_NOEXCEPT__ {
         return Byte(static_cast<unsigned int>(a) & static_cast<unsigned int>(b));
     }
 
-    __WSTL_CONSTEXPR__ Byte operator^(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+    inline __WSTL_CONSTEXPR__ Byte operator^(Byte a, Byte b) __WSTL_NOEXCEPT__ {
         return Byte(static_cast<unsigned int>(a) ^ static_cast<unsigned int>(b));
     }
 
-    __WSTL_CONSTEXPR__ Byte operator~(Byte b) __WSTL_NOEXCEPT__ {
+    inline __WSTL_CONSTEXPR__ Byte operator~(Byte b) __WSTL_NOEXCEPT__ {
         return Byte(~static_cast<unsigned int>(b));
     }
 
