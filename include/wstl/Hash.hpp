@@ -121,8 +121,7 @@ namespace wstl {
                     float Value;
                 } u;
 
-                if(IsZero(value)) value = 0.0F;
-                u.Value = value;
+                u.Value = (IsZero(value)) ? 0.0F : value;
 
                 return u.Result;
             }
@@ -142,8 +141,7 @@ namespace wstl {
                     double Value;
                 } u;
 
-                if(IsZero(value)) value = 0.0;
-                u.Value = value;
+                u.Value = (IsZero(value)) ? 0.0 : value;
 
                 return u.Result;
             }
@@ -163,8 +161,7 @@ namespace wstl {
                     long double Value;
                 } u;
 
-                if(IsZero(value)) value = 0.0L;
-                u.Value = value;
+                u.Value = (IsZero(value)) ? 0.0L : value;
 
                 return u.Result;
             }
