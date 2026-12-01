@@ -2823,7 +2823,7 @@ namespace wstl {
             typedef bool ResultType;
 
             bool operator()() const {
-                return !(m_Function());
+                return !m_Function();
             }
 
         private:
@@ -2839,7 +2839,7 @@ namespace wstl {
             typedef bool ResultType;
 
             bool operator()(ArgumentType arg) const {
-                return !(m_Function(arg));
+                return !m_Function(arg);
             }
 
         private:
@@ -2856,7 +2856,7 @@ namespace wstl {
             typedef bool ResultType;
 
             bool operator()(FirstArgumentType arg1, SecondArgumentType arg2) const {
-                return !(m_Function(arg1, arg2));
+                return !m_Function(arg1, arg2);
             }
 
         private:

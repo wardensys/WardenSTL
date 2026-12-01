@@ -136,7 +136,7 @@ namespace wstl {}
         #define __WSTL_NORETURN__
     #endif
 
-    #if defined(__WSTL_EXCEPTIONS__)
+    #ifdef __WSTL_EXCEPTIONS__
         #define __WSTL_NOEXCEPT__ throw()
     #else
         #define __WSTL_NOEXCEPT__

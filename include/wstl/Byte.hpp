@@ -45,27 +45,27 @@ namespace wstl {
             return static_cast<T>(m_Value);
         }
 
-        friend inline bool operator==(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+        friend bool operator==(Byte a, Byte b) __WSTL_NOEXCEPT__ {
             return a.m_Value == b.m_Value;
         }
 
-        friend inline bool operator!=(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+        friend bool operator!=(Byte a, Byte b) __WSTL_NOEXCEPT__ {
             return !(a == b);
         }
 
-        friend inline bool operator<(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+        friend bool operator<(Byte a, Byte b) __WSTL_NOEXCEPT__ {
             return a.m_Value < b.m_Value;
         }
 
-        friend inline bool operator<=(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+        friend bool operator<=(Byte a, Byte b) __WSTL_NOEXCEPT__ {
             return !(b < a);
         }
 
-        friend inline bool operator>(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+        friend bool operator>(Byte a, Byte b) __WSTL_NOEXCEPT__ {
             return b < a;
         }
 
-        friend inline bool operator>=(Byte a, Byte b) __WSTL_NOEXCEPT__ {
+        friend bool operator>=(Byte a, Byte b) __WSTL_NOEXCEPT__ {
             return !(a < b);
         }
 

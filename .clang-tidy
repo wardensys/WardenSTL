@@ -22,7 +22,11 @@ Checks: >
     -bugprone-crtp-constructor-accessibility,
     -portability-template-virtual-member-function,
     -readability-avoid-nested-conditional-operator,
-    -readability-else-after-return
+    -readability-else-after-return,
+    -readability-redundant-inline-specifier,
+    -readability-redundant-declaration,
+    -readability-redundant-typename,
+    -readability-use-concise-preprocessor-directives
 
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'include/wstl/.*'

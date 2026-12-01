@@ -137,7 +137,7 @@ namespace wstl {
     /// @ingroup algorithm
     /// @see https://en.cppreference.com/w/cpp/algorithm/for_each_n
     template<typename InputIterator, typename Size, typename Function>
-    inline __WSTL_CONSTEXPR14__ InputIterator ForEachInRange(InputIterator first, Size count, Function function) {
+    __WSTL_CONSTEXPR14__ InputIterator ForEachInRange(InputIterator first, Size count, Function function) {
         for(Size i = 0; i < count; ++i, ++first) function(*first);
         return first;
     }
