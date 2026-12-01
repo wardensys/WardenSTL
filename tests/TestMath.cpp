@@ -587,21 +587,27 @@ TEST_SUITE("Math") {
     }
 
     TEST_CASE("IsZero") {
-        float f1 = 0;
+        float f1 = 0.0F;
         float f2 = 1.0F;
-        double d1 = 0;
+        float f3 = -0.0F;
+        double d1 = 0.0;
         double d2 = 1.0;
-        long double ld1 = 0;
+        double d3 = -0.0;
+        long double ld1 = 0.0L;
         long double ld2 = 1.0L;
+        long double ld3 = -0.0L;
         int i1 = 0;
         int i2 = 1;
 
         CHECK(wstl::IsZero(f1));
         CHECK_FALSE(wstl::IsZero(f2));
+        CHECK(wstl::IsZero(f3));
         CHECK(wstl::IsZero(d1));
         CHECK_FALSE(wstl::IsZero(d2));
+        CHECK(wstl::IsZero(d3));
         CHECK(wstl::IsZero(ld1));
         CHECK_FALSE(wstl::IsZero(ld2));
+        CHECK(wstl::IsZero(ld3));
         CHECK(wstl::IsZero(i1));
         CHECK_FALSE(wstl::IsZero(i2));
     }
