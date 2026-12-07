@@ -484,7 +484,7 @@ TEST_SUITE("Array") {
         Data data1 = {0, 1, 2, 3, 4, 5, 6, 6, 8, 9};
         Data data2 = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
-        CHECK(data1 != data2);
+        CHECK_NE(data1, data2);
 
         __WSTL_CONSTEXPR14__ Data data3 = {0, 1, 2, 3, 4, 5, 6, 6, 8, 9};
         __WSTL_CONSTEXPR14__ Data data4 = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
