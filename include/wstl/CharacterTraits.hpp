@@ -184,7 +184,7 @@ namespace wstl {
                 --count;
             }
 
-            return int(ToIntegerType(*string1)) - int(ToIntegerType(*string2));
+            return int(*string1) - int(*string2);
         }
 
         /// @brief Finds the first occurrence of a character in a range
@@ -253,7 +253,7 @@ namespace wstl {
                 ++string2;
             }
 
-            return int(Traits::ToIntegerType(*string1)) - int(Traits::ToIntegerType(*string2));
+            return int(*string1) - int(*string2);
         }
 
         /// @brief Compares two C-style strings for equality up to `count` characters, stops at null terminator
@@ -274,7 +274,7 @@ namespace wstl {
                 --count;
             }
 
-            return int(Traits::ToIntegerType(*string1)) - int(Traits::ToIntegerType(*string2));
+            return int(*string1) - int(*string2);
         }
 
         /// @brief Copies a C-style string to a destination buffer

@@ -79,7 +79,7 @@ jobs:
         run: scons syntax_check --compiler=${{ matrix.compiler }} --cppstd=${{ matrix.cpp-version }}
   
   linter:
-    name: Clang-Tidy
+    name: Linter
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
