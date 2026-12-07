@@ -184,7 +184,7 @@ namespace wstl {
                 --count;
             }
 
-            return int(*string1) - int(*string2);
+            return count ? int(*string1) - int(*string2) : 0;
         }
 
         /// @brief Finds the first occurrence of a character in a range
@@ -246,8 +246,7 @@ namespace wstl {
         __WSTL_CONSTEXPR14__ int Compare(const T* string1, const T* string2) {
             typedef CharacterTraits<T> Traits;
 
-            while((!Traits::Equal(*string1, typename Traits::CharacterType(0)) && 
-                !Traits::Equal(*string2, typename Traits::CharacterType(0))) && 
+            while(!Traits::Equal(*string1, typename Traits::CharacterType(0)) && 
                 Traits::Equal(*string1, *string2)) {
                 ++string1;
                 ++string2;
@@ -267,14 +266,13 @@ namespace wstl {
             typedef CharacterTraits<T> Traits;
 
             while(count && (!Traits::Equal(*string1, typename Traits::CharacterType(0)) && 
-                !Traits::Equal(*string2, typename Traits::CharacterType(0))) && 
-                Traits::Equal(*string1, *string2)) {
+                Traits::Equal(*string1, *string2))) {
                 ++string1;
                 ++string2;
                 --count;
             }
 
-            return int(*string1) - int(*string2);
+            return count ? int(*string1) - int(*string2) : 0;
         }
 
         /// @brief Copies a C-style string to a destination buffer
