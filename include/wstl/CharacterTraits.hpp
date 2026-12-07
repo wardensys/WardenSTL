@@ -224,7 +224,7 @@ namespace wstl {
         /// @brief Checks whether a character is not EOF
         /// @param e Integer to check
         static __WSTL_CONSTEXPR__ IntegerType NotEOFValue(IntegerType e) {
-            return (e == EOFValue()) ? EOFValue() - 1 : e;
+            return (e == EOFValue()) ? static_cast<IntegerType>(~EOFValue()) : e;
         }
     };
 

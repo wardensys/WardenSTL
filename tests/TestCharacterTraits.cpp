@@ -121,7 +121,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
 
     TEST_CASE("signed char") {
@@ -218,7 +218,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
 
     TEST_CASE("unsigned char") {
@@ -315,7 +315,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
 
     TEST_CASE("wchar_t") {
@@ -412,7 +412,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
 
     #ifdef __WSTL_CXX20__
@@ -510,7 +510,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
     #endif
 
@@ -609,7 +609,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        // CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
 
     TEST_CASE("char32_t") {
@@ -706,7 +706,7 @@ TEST_SUITE("CharacterTraits") {
 
         // End of file
         CHECK_NE(Template::EOFValue(), Template::NotEOFValue(Template::EOFValue()));
-        CHECK_EQ(Template::EOFValue() + 1, Template::NotEOFValue(Template::EOFValue() + 1));
+        CHECK_EQ(Template::NotEOFValue(IntegerType(1)), IntegerType(1));
     }
     #endif
 
