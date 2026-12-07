@@ -184,7 +184,7 @@ namespace wstl {
                 --count;
             }
 
-            return count ? int(*string1) - int(*string2) : 0;
+            return (count != 0U) ? int(*string1) - int(*string2) : 0;
         }
 
         /// @brief Finds the first occurrence of a character in a range
@@ -272,7 +272,7 @@ namespace wstl {
                 --count;
             }
 
-            return count ? int(*string1) - int(*string2) : 0;
+            return (count != 0U) ? int(*string1) - int(*string2) : 0;
         }
 
         /// @brief Copies a C-style string to a destination buffer
