@@ -11,61 +11,56 @@
 
 #include "private/Platform.hpp"
 #include "private/ns/string.hpp"
-#include "Algorithm.hpp"
+#include "TypeTraits.hpp"
 
 
 namespace wstl {
     namespace __private {
         template<typename T> 
-        class __CharacterTraitsTypes;
+        struct __CharacterTraitsTypes;
 
         template<> 
-        class __CharacterTraitsTypes<char> {
-        public:
+        struct __CharacterTraitsTypes<char> {
             typedef char CharacterType;
             typedef int IntegerType;
-            typedef long long OffsetType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef char StateType;
         };
-
+        
         template<> 
-        class __CharacterTraitsTypes<signed char> {
-        public:
+        struct __CharacterTraitsTypes<signed char> {
             typedef signed char CharacterType;
             typedef int IntegerType;
-            typedef long long OffsetType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef signed char StateType;
         };
 
         template<> 
-        class __CharacterTraitsTypes<unsigned char> {
-        public:
+        struct __CharacterTraitsTypes<unsigned char> {
             typedef unsigned char CharacterType;
             typedef int IntegerType;
-            typedef long long OffsetType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef unsigned char StateType;
         };
 
         template<> 
-        class __CharacterTraitsTypes<wchar_t> {
-        public:
+        struct __CharacterTraitsTypes<wchar_t> {
             typedef wchar_t CharacterType;
-            typedef uint_least16_t IntegerType;
-            typedef long long OffsetType;
+            typedef Conditional<sizeof(wchar_t) == 2U, uint_least16_t, uint_least32_t>::Type IntegerType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef char StateType;
         };
 
         #ifdef __WSTL_CXX20__
         template<>
-        class __CharacterTraitsTypes<char8_t> {
-        public:
+        struct __CharacterTraitsTypes<char8_t> {
             typedef char8_t CharacterType;
             typedef unsigned int IntegerType;
-            typedef long long OffsetType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef char StateType;
         };
@@ -73,21 +68,19 @@ namespace wstl {
 
         #ifdef __WSTL_CXX11__
         template<>
-        class __CharacterTraitsTypes<char16_t> {
-        public:
+        struct __CharacterTraitsTypes<char16_t> {
             typedef char16_t CharacterType;
             typedef uint_least16_t IntegerType;
-            typedef long long OffsetType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef char StateType;
         };
 
         template<>
-        class __CharacterTraitsTypes<char32_t> {
-        public:
+        struct __CharacterTraitsTypes<char32_t> {
             typedef char32_t CharacterType;
             typedef uint_least32_t IntegerType;
-            typedef long long OffsetType;
+            typedef ptrdiff_t OffsetType;
             typedef size_t PositionType;
             typedef char StateType;
         };
@@ -99,8 +92,7 @@ namespace wstl {
     /// @ingroup string
     /// @see https://en.cppreference.com/w/cpp/string/char_traits.html
     template<typename T>
-    class CharacterTraits : public __private::__CharacterTraitsTypes<T> {
-    public:
+    struct CharacterTraits : __private::__CharacterTraitsTypes<T> {
         typedef typename __private::__CharacterTraitsTypes<T>::CharacterType CharacterType;
         typedef typename __private::__CharacterTraitsTypes<T>::IntegerType IntegerType;
         typedef typename __private::__CharacterTraitsTypes<T>::OffsetType OffsetType;
@@ -126,25 +118,19 @@ namespace wstl {
         static __WSTL_CONSTEXPR14__ size_t Length(const CharacterType* string) {
             size_t count = 0;
 
-            if(string != 0) while(*string++) ++count;
-            return count;
-        }
+            while(!Equal(*string, CharacterType(0))) {
+                ++count;
+                ++string;
+            }
 
-        /// @brief Gets the length of a C-style string, up to a maximum length
-        /// @param string C-style string pointer
-        /// @param maxLength Maximum length to check
-        static __WSTL_CONSTEXPR14__ size_t Length(const CharacterType* string, size_t maxLength) {
-            size_t count = 0;
-
-            if(string != 0) while(*string++ && count < maxLength) ++count;
             return count;
         }
 
         /// @brief Assigns a character to a reference
-        /// @param r Reference to the character
-        /// @param c Character to assign
-        static __WSTL_CONSTEXPR14__ void Assign(CharacterType& r, CharacterType c) {
-            r = c;
+        /// @param ref Reference to the character
+        /// @param chr Character to assign
+        static __WSTL_CONSTEXPR14__ void Assign(CharacterType& ref, CharacterType chr) {
+            ref = chr;
         }
 
         /// @brief Assigns a character to a range of characters
@@ -153,7 +139,7 @@ namespace wstl {
         /// @param c Character to assign
         /// @return Pointer to the start of the range
         static __WSTL_CONSTEXPR14__ CharacterType* Assign(CharacterType* pointer, size_t count, CharacterType c) {
-            if(pointer != NullPointer) FillInRange(pointer, count, c);
+            if(pointer != NullPointer) for(size_t i = 0; i < count; ++i) Assign(pointer[i], c);
             return pointer;
         }
 
@@ -163,11 +149,15 @@ namespace wstl {
         /// @param count Number of characters to move
         /// @return Pointer to the destination range
         static __WSTL_CONSTEXPR14__ CharacterType* Move(CharacterType* destination, const CharacterType* source, size_t count) {
-            if((destination < source) || (destination > (source + count))) 
-                CopyInRange(source, count, destination);
-            else 
-                CopyInRange(ReverseIterator<const CharacterType*>(source + count), count, 
-                    ReverseIterator<CharacterType*>(destination + count));
+            if(destination < source) {
+                for(size_t i = 0; i < count; ++i) Assign(destination[i], source[i]);
+            }
+            else if(destination > source) {
+                while(count != 0U) {
+                    --count;
+                    Assign(destination[count], source[count]);
+                }
+            }
 
             return destination;
         }
@@ -178,7 +168,7 @@ namespace wstl {
         /// @param count Number of characters to copy
         /// @return Pointer to the destination range
         static __WSTL_CONSTEXPR14__ CharacterType* Copy(CharacterType* destination, const CharacterType* source, size_t count) {
-            CopyInRange(source, count, destination);
+            for(size_t i = 0; i < count; ++i) Assign(destination[i], source[i]);
             return destination;
         }
 
@@ -188,15 +178,13 @@ namespace wstl {
         /// @param count Maximum number of characters to compare
         /// @return `0` if equal, negative if `string1 < string2`, positive if `string1 > string2`
         static __WSTL_CONSTEXPR14__ int Compare(const CharacterType* string1, const CharacterType* string2, size_t count) {
-            for(size_t i = 0; i < count; ++i) {
-                const CharacterType* c1 = *string1++;
-                const CharacterType* c2 = *string2++;
-
-                if(c1 < c2) return -1;
-                else if(c1 > c2) return 1;
+            while(count && Equal(*string1, *string2)) {
+                ++string1;
+                ++string2;
+                --count;
             }
 
-            return 0;
+            return int(ToIntegerType(*string1)) - int(ToIntegerType(*string2));
         }
 
         /// @brief Finds the first occurrence of a character in a range
@@ -205,8 +193,8 @@ namespace wstl {
         /// @param c Character to find
         /// @return Pointer to the first occurrence of the character, or `0` if not found
         static __WSTL_CONSTEXPR14__ const CharacterType* Find(const CharacterType* pointer, size_t count, const CharacterType& c) {
-            for(size_t i = 0; i < count; ++i, ++pointer) if(*pointer == c) return pointer;
-            return 0;
+            for(size_t i = 0; i < count; ++i, ++pointer) if(Equal(*pointer, c)) return pointer;
+            return NullPointer;
         }
 
         /// @brief Converts an integer to a character
@@ -217,7 +205,7 @@ namespace wstl {
         
         /// @brief Converts a character to an integer
         /// @param c Character to convert
-        static __WSTL_CONSTEXPR__ CharacterType ToIntegerType(CharacterType c) {
+        static __WSTL_CONSTEXPR__ IntegerType ToIntegerType(CharacterType c) {
             return static_cast<IntegerType>(c);
         }
 
@@ -229,14 +217,14 @@ namespace wstl {
         }
         
         /// @brief Returns the end-of-file (EOF) value
-        static __WSTL_CONSTEXPR__ IntegerType EOF() {
-            return -1;
+        static __WSTL_CONSTEXPR__ IntegerType EOFValue() {
+            return static_cast<IntegerType>(-1);
         }
 
         /// @brief Checks whether a character is not EOF
         /// @param e Integer to check
-        static __WSTL_CONSTEXPR__ IntegerType NotEOF(IntegerType e) {
-            return (e == EOF()) ? EOF() - 1 : e;
+        static __WSTL_CONSTEXPR__ IntegerType NotEOFValue(IntegerType e) {
+            return (e == EOFValue()) ? EOFValue() - 1 : e;
         }
     };
 
@@ -249,15 +237,6 @@ namespace wstl {
             return CharacterTraits<T>::Length(string);
         }
 
-        /// @brief Gets the length of a C-style string, up to a maximum length
-        /// @param string C-style string pointer
-        /// @param maxLength Maximum length to check
-        /// @ingroup string
-        template<typename T>
-        __WSTL_CONSTEXPR14__ size_t Length(const T* string, size_t maxLength) {
-            return CharacterTraits<T>::Length(string, maxLength);
-        }
-
         /// @brief Compares two C-style strings for equality
         /// @param string1 First C-style string pointer
         /// @param string2 Second C-style string pointer
@@ -265,10 +244,19 @@ namespace wstl {
         /// @ingroup string
         template<typename T>
         __WSTL_CONSTEXPR14__ int Compare(const T* string1, const T* string2) {
-            return CharacterTraits<T>::Compare(string1, string2);
+            typedef CharacterTraits<T> Traits;
+
+            while((!Traits::Equal(*string1, typename Traits::CharacterType(0)) && 
+                !Traits::Equal(*string2, typename Traits::CharacterType(0))) && 
+                Traits::Equal(*string1, *string2)) {
+                ++string1;
+                ++string2;
+            }
+
+            return int(Traits::ToIntegerType(*string1)) - int(Traits::ToIntegerType(*string2));
         }
 
-        /// @brief Compares two C-style strings for equality, up to a specified length
+        /// @brief Compares two C-style strings for equality up to `count` characters, stops at null terminator
         /// @param string1 First C-style string pointer
         /// @param string2 Second C-style string pointer
         /// @param count Number of characters to compare
@@ -276,16 +264,17 @@ namespace wstl {
         /// @ingroup string
         template<typename T>
         __WSTL_CONSTEXPR14__ int CompareInRange(const T* string1, const T* string2, size_t count) {
-            while (count > 0) {
-                if(*string1 < *string2) return -1;
-                if(*string1 > *string2) return 1;
+            typedef CharacterTraits<T> Traits;
 
+            while(count && (!Traits::Equal(*string1, typename Traits::CharacterType(0)) && 
+                !Traits::Equal(*string2, typename Traits::CharacterType(0))) && 
+                Traits::Equal(*string1, *string2)) {
                 ++string1;
                 ++string2;
                 --count;
             }
 
-            return 0;
+            return int(Traits::ToIntegerType(*string1)) - int(Traits::ToIntegerType(*string2));
         }
 
         /// @brief Copies a C-style string to a destination buffer
@@ -295,17 +284,20 @@ namespace wstl {
         /// @ingroup string
         template<typename T>
         __WSTL_CONSTEXPR14__ T* Copy(T* destination, const T* source) {
+            typedef CharacterTraits<T> Traits;
             T* result = destination;
             
-            while(*source) *destination++ = *source++;
-            *destination = 0;
+            while(!Traits::Equal(*source, typename Traits::CharacterType(0))) 
+                Traits::Assign(*destination++, *source++);
+
+            Traits::Assign(*destination, typename Traits::CharacterType(0));
 
             return result;
         }
 
-        /// @brief Copies a `count` number of characters from a C-style string to a destination buffer
+        /// @brief Copies exactly `count` number of characters from source to destination buffer
         /// @param destination Pointer to the destination buffer
-        /// @param source Pointer to the source C-style string
+        /// @param source Pointer to the source buffer
         /// @param count Number of characters to copy
         /// @return Pointer to the destination buffer
         /// @ingroup string
