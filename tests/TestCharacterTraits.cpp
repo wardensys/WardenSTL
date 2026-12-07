@@ -9,6 +9,7 @@
 #include <doctest.h>
 #include <wstl/CharacterTraits.hpp>
 #include <algorithm>
+#include <cwchar>
 
 
 namespace {
@@ -324,7 +325,7 @@ TEST_SUITE("CharacterTraits") {
 
         // Typedefs
         CHECK((wstl::IsSame<Template::CharacterType, wchar_t>::Value));
-        CHECK_EQ(sizeof(Template::IntegerType), sizeof(wint_t));
+        CHECK_EQ(sizeof(Template::IntegerType), sizeof(std::wint_t));
         CHECK((wstl::IsSame<Template::OffsetType, ptrdiff_t>::Value));
         CHECK((wstl::IsSame<Template::PositionType, size_t>::Value));
         CHECK((wstl::IsSame<Template::StateType, char>::Value));
