@@ -1,23 +1,27 @@
 # WardenSTL - Simple header-only C++ Standard Template Library
 
-This library is specially created for occasions where there is no standard library and where resources are limited. It implements the basic functions from the standard library and some that are useful but not present in it. It aims to support C++98/03 and bring some functions from newer versions, and implement as many features from newer versions as possible.
+WardenSTL is a lightweight, header-only implementation of the C++ Standard Template Library (STL), designed for freestanding environments and resource-constrained systems where the standard library may be unavailable or unsuitable.
+
+It provides fundamental utilities and functionality inspired by the C++ standard library, along with additional components useful in low-level software development.
+
+The project aims to maintain compatibility with C++98/03 while bringing functionality from newer C++ standards to older language versions and implementing as many modern C++ features as possible.
 
 ## Main Features
 
-- No dynamic memory allocation
-- No RTTI
+- No dynamic memory allocation required
+- No dependency on RTTI
 - Fixed size containers (in progress)
 - CRC calculations (will be added soon)
 - Checksum & hash functions (in progress)
 - Error handling
-- Independence from standard library
-- Simple low-level allocator support (`Allocator` interface, `BumpAllocator`)
+- Independent of the hosted C++ standard library
+- Low-level allocator support (`Allocator` interface, `BumpAllocator`)
 - Advanced and thoughtful container API that separates storage from the container logic
 - Compile-time features
   - Rich traits/meta-programming infrastructure
   - Strong constexpr support
 - Templates for buffers, streams (will be added soon)
-- Very small usage of virtual functions. They are used only if they are really needed
+- Minimal usage of virtual functions. They are used only if they are really needed
 - Doxygen generated documentation
 - Header-only implementation
 
