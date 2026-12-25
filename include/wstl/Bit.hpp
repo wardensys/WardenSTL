@@ -1442,7 +1442,7 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value) & 1;
         #else
-        value = static_cast<T>(value ^ (value >> 4U));
+        value = static_cast<T>(value ^ (value >> 4U)); // NOLINT(bugprone-signed-bitwise)
         value &= 0x0FU;
         return static_cast<uint_least8_t>((0x6996U >> value) & 1U);
         #endif
@@ -1539,8 +1539,8 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse8(value);
         #else
-        value = ((value >> 1) & 0x55) | ((value << 1) & 0xAA);
-        value = ((value >> 2) & 0x33) | ((value << 2) & 0xCC);
+        value = static_cast<T>(((value >> 1) & 0x55) | ((value << 1) & 0xAA));
+        value = static_cast<T>(((value >> 2) & 0x33) | ((value << 2) & 0xCC));
         return static_cast<T>((value >> 4) | ((value << 4) & 0xF0));
         #endif
     }
@@ -1577,9 +1577,9 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse16(value);
         #else
-        value = ((value >> 1) & 0x5555) | ((value << 1) & 0xAAAA);
-        value = ((value >> 2) & 0x3333) | ((value << 2) & 0xCCCC);
-        value = ((value >> 4) & 0x0F0F) | ((value << 4) & 0xF0F0);
+        value = static_cast<T>(((value >> 1) & 0x5555) | ((value << 1) & 0xAAAA));
+        value = static_cast<T>(((value >> 2) & 0x3333) | ((value << 2) & 0xCCCC));
+        value = static_cast<T>(((value >> 4) & 0x0F0F) | ((value << 4) & 0xF0F0));
         return static_cast<T>((value >> 8) | (value << 8));
         #endif
     }
@@ -1614,10 +1614,10 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse32(value);
         #else
-        value = ((value >> 1) & 0x55555555) | ((value << 1) & 0xAAAAAAAA);
-        value = ((value >> 2) & 0x33333333) | ((value << 2) & 0xCCCCCCCC);
-        value = ((value >> 4) & 0x0F0F0F0F) | ((value << 4) & 0xF0F0F0F0);
-        value = ((value >> 8) & 0x00FF00FF) | ((value << 8) & 0xFF00FF00);
+        value = static_cast<T>(((value >> 1) & 0x55555555) | ((value << 1) & 0xAAAAAAAA));
+        value = static_cast<T>(((value >> 2) & 0x33333333) | ((value << 2) & 0xCCCCCCCC));
+        value = static_cast<T>(((value >> 4) & 0x0F0F0F0F) | ((value << 4) & 0xF0F0F0F0));
+        value = static_cast<T>(((value >> 8) & 0x00FF00FF) | ((value << 8) & 0xFF00FF00));
         return static_cast<T>((value >> 16) | (value << 16));
         #endif
     }
@@ -1654,11 +1654,11 @@ namespace wstl {
         #if defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_CLANG__)
         return __builtin_bitreverse64(value);
         #else
-        value = ((value >> 1) & 0x5555555555555555ULL) | ((value << 1) & 0xAAAAAAAAAAAAAAAAULL);
-        value = ((value >> 2) & 0x3333333333333333ULL) | ((value << 2) & 0xCCCCCCCCCCCCCCCCULL);
-        value = ((value >> 4) & 0x0F0F0F0F0F0F0F0FULL) | ((value << 4) & 0xF0F0F0F0F0F0F0F0ULL);
-        value = ((value >> 8) & 0x00FF00FF00FF00FFULL) | ((value << 8) & 0xFF00FF00FF00FF00ULL);
-        value = ((value >> 16) & 0x0000FFFF0000FFFFULL) | ((value << 16) & 0xFFFF0000FFFF0000ULL);
+        value = static_cast<T>(((value >> 1) & 0x5555555555555555ULL) | ((value << 1) & 0xAAAAAAAAAAAAAAAAULL));
+        value = static_cast<T>(((value >> 2) & 0x3333333333333333ULL) | ((value << 2) & 0xCCCCCCCCCCCCCCCCULL));
+        value = static_cast<T>(((value >> 4) & 0x0F0F0F0F0F0F0F0FULL) | ((value << 4) & 0xF0F0F0F0F0F0F0F0ULL));
+        value = static_cast<T>(((value >> 8) & 0x00FF00FF00FF00FFULL) | ((value << 8) & 0xFF00FF00FF00FF00ULL));
+        value = static_cast<T>(((value >> 16) & 0x0000FFFF0000FFFFULL) | ((value << 16) & 0xFFFF0000FFFF0000ULL));
         return static_cast<T>((value >> 32) | (value << 32));
         #endif
     }

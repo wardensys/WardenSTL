@@ -523,7 +523,7 @@ TEST_SUITE("CircularIterator") {
 
         for(size_t i = 0; i < 12; ++i, ++it2) {
             CHECK_EQ(it2 - it1, i % 6);
-            CHECK_EQ(it1 - it2, -(i % 6));
+            CHECK_EQ(it1 - it2, -static_cast<int>(i % 6));
         }
     }
 
