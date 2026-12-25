@@ -53,7 +53,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign
@@ -150,7 +150,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign
@@ -247,7 +247,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign
@@ -344,7 +344,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign
@@ -442,7 +442,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign
@@ -541,7 +541,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign
@@ -638,7 +638,7 @@ TEST_SUITE("CharacterTraits") {
         CHECK_FALSE(Template::LessThan(b, a));
 
         // Length
-        const CharacterType str1[6] = {'A', 'B', 'C', 'D', 'E', 'F'};
+        const CharacterType str1[7] = {'A', 'B', 'C', 'D', 'E', 'F', '\0'};
         CHECK_EQ(Template::Length(str1), TestLength<CharacterType>(str1));
 
         // Assign

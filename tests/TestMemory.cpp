@@ -654,18 +654,24 @@ TEST_SUITE("Memory") {
     }
 
     TEST_CASE("UniquePointer subscript operator") {
-        int* p1 = new int(1);
+        int* p1 = new int[3];
+        p1[2] = 111;
+
         wstl::UniquePointer<int> up1(p1);
-        CHECK_EQ(&up1[2], p1 + 2);
+        CHECK_EQ(up1[2], 111);
 
-        int* p2 = new int(2);
+        int* p2 = new int[3];
+        p2[2] = 1001;
+
         wstl::UniquePointer<int, CustomDeleter<int> > up2(p2);
-        CHECK_EQ(&up2[2], p2 + 2);
+        CHECK_EQ(up2[2], 1001);
 
-        int* p3 = new int(3);
+        int* p3 = new int[4];
+        p3[3] = 67;
+
         CustomDeleterCopyable<int> deleter('3');
         wstl::UniquePointer<int, CustomDeleterCopyable<int>&> up3(p3, deleter);
-        CHECK_EQ(&up3[3], p3 + 3);
+        CHECK_EQ(up3[3], 67);
     }
 
     TEST_CASE("UniquePointer comparison operators") {
@@ -707,7 +713,7 @@ TEST_SUITE("Memory") {
 
     TEST_CASE("UniquePointer array pointer constructor") {
         wstl::UniquePointer<int[]> pp(new int[4]);
-        CustomIota(&pp[0], &pp[4], 0);
+        CustomIota(pp.Get(), pp.Get() + 4, 0);
 
         CHECK(pp.Get() != wstl::NullPointer);
         CHECK((bool) pp);
@@ -718,7 +724,7 @@ TEST_SUITE("Memory") {
         CHECK_EQ(pp[3], 3);
 
         wstl::UniquePointer<int[], CustomDeleter<int[]> > pp2(new int[4]);
-        CustomIota(&pp2[0], &pp2[4], 0);
+        CustomIota(pp2.Get(), pp2.Get() + 4, 0);
 
         CHECK(pp2.Get() != wstl::NullPointer);
         CHECK((bool) pp2);
@@ -736,7 +742,7 @@ TEST_SUITE("Memory") {
     TEST_CASE("UniquePointer array move constructor") {
         // Default parameters
         wstl::UniquePointer<int[]> up(new int[4]);
-        CustomIota(&up[0], &up[4], 0);
+        CustomIota(up.Get(), up.Get() + 4, 0);
 
         wstl::UniquePointer<int[]> mp(__WSTL_MOVE__(up));
 
@@ -767,7 +773,7 @@ TEST_SUITE("Memory") {
         // Custom deleter
         CustomDeleter<int[]> deleter1('c');
         wstl::UniquePointer<int[], CustomDeleter<int[]> > cup(new int[4], __WSTL_MOVE__(deleter1));
-        CustomIota(&cup[0], &cup[4], 0);
+        CustomIota(cup.Get(), cup.Get() + 4, 0);
 
         wstl::UniquePointer<int[], CustomDeleter<int[]> > cmp(__WSTL_MOVE__(cup));
 
@@ -803,7 +809,7 @@ TEST_SUITE("Memory") {
         CustomDeleter<int[]> deleter2('e');
 
         wstl::UniquePointer<int[], CustomDeleter<int[]>&> rup(new int[4], deleter2);
-        CustomIota(&rup[0], &rup[4], 0);
+        CustomIota(rup.Get(), rup.Get() + 4, 0);
 
         wstl::UniquePointer<int[], CustomDeleter<int[]>&> rmp(__WSTL_MOVE__(rup));
 
@@ -826,7 +832,7 @@ TEST_SUITE("Memory") {
     TEST_CASE("UniquePointer array pointer and deleter constructor") {
         // Temporary deleter
         wstl::UniquePointer<int[], CustomDeleterCopyable<int> > up1(new int[4], CustomDeleterCopyable<int>('c'));
-        CustomIota(&up1[0], &up1[4], 0);
+        CustomIota(up1.Get(), up1.Get() + 4, 0);
 
         CHECK(up1.Get() != wstl::NullPointer);
         CHECK((bool) up1);
@@ -840,7 +846,7 @@ TEST_SUITE("Memory") {
         // Moved deleter
         CustomDeleter<int[]> deleter1('e');
         wstl::UniquePointer<int, CustomDeleter<int[]> > up2(new int[4], __WSTL_MOVE__(deleter1));
-        CustomIota(&up2[0], &up2[4], 4);
+        CustomIota(up2.Get(), up2.Get() + 4, 4);
 
         CHECK(up2.Get() != wstl::NullPointer);
         CHECK((bool) up2);
@@ -855,7 +861,7 @@ TEST_SUITE("Memory") {
         // Copied deleter
         CustomDeleterCopyable<int> deleter2('f');
         wstl::UniquePointer<int, CustomDeleterCopyable<int> > up3(new int[4], deleter2);
-        CustomIota(&up3[0], &up3[4], 8);
+        CustomIota(up3.Get(), up3.Get() + 4, 8);
 
         CHECK(up3.Get() != wstl::NullPointer);
         CHECK((bool) up3);
@@ -873,7 +879,7 @@ TEST_SUITE("Memory") {
 
         // Reference deleter
         wstl::UniquePointer<int[], CustomDeleterCopyable<int>&> up4(new int[4], deleter2);
-        CustomIota(&up4[0], &up4[4], 12);
+        CustomIota(up4.Get(), up4.Get() + 4, 12);
 
         CHECK(up4.Get() != wstl::NullPointer);
         CHECK((bool) up4);
@@ -914,10 +920,10 @@ TEST_SUITE("Memory") {
     TEST_CASE("UniquePointer array assignment operators") {
         // Move assignment, default deleter
         wstl::UniquePointer<int[]> up1(new int[4]);
-        CustomIota(&up1[0], &up1[4], 0);
+        CustomIota(up1.Get(), up1.Get() + 4, 0);
 
         wstl::UniquePointer<int[]> up2(new int[4]);
-        CustomIota(&up2[0], &up2[4], 4);
+        CustomIota(up2.Get(), up2.Get() + 4, 4);
 
         up1 = __WSTL_MOVE__(up2);
         
@@ -930,7 +936,7 @@ TEST_SUITE("Memory") {
 
         #ifdef __WSTL_CXX11__
         int* p1 = new int[4];
-        CustomIota(&p1[0], &p1[4], 8);
+        CustomIota(p1, p1 + 4, 8);
         wstl::UniquePointer<const int[]> up3(p1);
 
         up3 = wstl::Move(up1);
@@ -953,10 +959,10 @@ TEST_SUITE("Memory") {
         CustomDeleter<int[]> deleter1('1');
         CustomDeleter<int[]> deleter2('2');
         wstl::UniquePointer<int[], CustomDeleter<int[]> > cup1(new int[4], __WSTL_MOVE__(deleter1));
-        CustomIota(&cup1[0], &cup1[4], 0);
+        CustomIota(cup1.Get(), cup1.Get() + 4, 0);
 
         wstl::UniquePointer<int[], CustomDeleter<int[]> > cup2(new int[4], __WSTL_MOVE__(deleter2));
-        CustomIota(&cup2[0], &cup2[4], 4);
+        CustomIota(cup2.Get(), cup2.Get() + 4, 4);
 
         cup1 = __WSTL_MOVE__(cup2);
 
@@ -971,7 +977,7 @@ TEST_SUITE("Memory") {
 
         #ifdef __WSTL_CXX11__
         int* p2 = new int[4];
-        CustomIota(&p2[0], &p2[4], 8);
+        CustomIota(p2, p2 + 4, 8);
         wstl::UniquePointer<const int[], CustomDeleter<const int[]> > cup3(p2, CustomDeleter<const int[]>('3'));
         
         cup3 = wstl::Move(cup1);
@@ -995,10 +1001,10 @@ TEST_SUITE("Memory") {
         CustomDeleterCopyable<int[]> deleter3('d');
         CustomDeleterCopyable<int[]> deleter4('e');
         wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> rup1(new int[4], deleter3);
-        CustomIota(&rup1[0], &rup1[4], 0);
+        CustomIota(rup1.Get(), rup1.Get() + 4, 0);
         
         wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> rup2(new int[4], deleter4);
-        CustomIota(&rup2[0], &rup2[4], 4);
+        CustomIota(rup2.Get(), rup2.Get() + 4, 4);
 
         rup1 = __WSTL_MOVE__(rup2);
 
@@ -1052,10 +1058,10 @@ TEST_SUITE("Memory") {
 
     TEST_CASE("UniquePointer array Reset") {
         wstl::UniquePointer<int[]> up1(new int[4]);
-        CustomIota(&up1[0], &up1[4], 0);
+        CustomIota(up1.Get(), up1.Get() + 4, 0);
 
         int* p1 = new int[4];
-        CustomIota(&p1[0], &p1[4], 4);
+        CustomIota(p1, p1 + 4, 4);
 
         CHECK_EQ(up1[0], 0);
         CHECK_EQ(up1[1], 1);
@@ -1070,10 +1076,10 @@ TEST_SUITE("Memory") {
         CHECK_EQ(up1[3], 7);
 
         wstl::UniquePointer<int[], CustomDeleter<int[]> > up2(new int[4]);
-        CustomIota(&up2[0], &up2[4], 0);
+        CustomIota(up2.Get(), up2.Get() + 4, 0);
 
         int* p2 = new int[4];
-        CustomIota(&p2[0], &p2[4], 4);
+        CustomIota(p2, p2 + 4, 4);
 
         CHECK_EQ(up2[0], 0);
         CHECK_EQ(up2[1], 1);
@@ -1091,10 +1097,10 @@ TEST_SUITE("Memory") {
 
         CustomDeleter<int[]> deleter;
         wstl::UniquePointer<int, CustomDeleter<int[]>&> up3(new int[4], deleter);
-        CustomIota(&up3[0], &up3[4], 0);
+        CustomIota(up3.Get(), up3.Get() + 4, 0);
 
         int* p3 = new int[4];
-        CustomIota(&p3[0], &p3[4], 4);
+        CustomIota(p3, p3 + 4, 4);
 
         CHECK_EQ(up3[0], 0);
         CHECK_EQ(up3[1], 1);
@@ -1113,10 +1119,10 @@ TEST_SUITE("Memory") {
 
     TEST_CASE("UniquePointer array Swap") {
         wstl::UniquePointer<int[]> up1(new int[4]);
-        CustomIota(&up1[0], &up1[4], 0);
+        CustomIota(up1.Get(), up1.Get() + 4, 0);
 
         wstl::UniquePointer<int[]> up2(new int[4]);
-        CustomIota(&up2[0], &up2[4], 4);
+        CustomIota(up2.Get(), up2.Get() + 4, 4);
 
         up1.Swap(up2);
 
@@ -1134,10 +1140,10 @@ TEST_SUITE("Memory") {
         CustomDeleter<int[]> deleter2('2');
 
         wstl::UniquePointer<int[], CustomDeleter<int[]> > up3(new int[4], __WSTL_MOVE__(deleter1));
-        CustomIota(&up3[0], &up3[4], 0);
+        CustomIota(up3.Get(), up3.Get() + 4, 0);
 
         wstl::UniquePointer<int[], CustomDeleter<int[]> > up4(new int[4], __WSTL_MOVE__(deleter2));
-        CustomIota(&up4[0], &up4[4], 4);
+        CustomIota(up4.Get(), up4.Get() + 4, 4);
 
         up3.Swap(up4);
 
@@ -1158,10 +1164,10 @@ TEST_SUITE("Memory") {
         CustomDeleterCopyable<int[]> deleter4('x');
         
         wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> rup1(new int[4], deleter3);
-        CustomIota(&rup1[0], &rup1[4], 8);
+        CustomIota(rup1.Get(), rup1.Get() + 4, 8);
 
         wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> rup2(new int[4], deleter4);
-        CustomIota(&rup2[0], &rup2[4], 12);
+        CustomIota(rup2.Get(), rup2.Get() + 4, 12);
 
         rup1.Swap(rup2);
 
@@ -1288,7 +1294,7 @@ TEST_SUITE("Memory") {
         p1[2] = 18;
         p1[3] = 60;
         
-        wstl::UniquePointer<int> up1(p1);
+        wstl::UniquePointer<int[]> up1(p1);
         
         CHECK_EQ(up1[0], 10);
         CHECK_EQ(up1[1], 5);
@@ -1301,7 +1307,7 @@ TEST_SUITE("Memory") {
         p2[2] = 15;
         p2[3] = 30;
         
-        wstl::UniquePointer<int, CustomDeleter<int[]> > up2(p2);
+        wstl::UniquePointer<int[], CustomDeleter<int[]> > up2(p2);
         
         CHECK_EQ(up2[0], 3);
         CHECK_EQ(up2[1], 7);
@@ -1315,7 +1321,7 @@ TEST_SUITE("Memory") {
         p3[3] = 50;
 
         CustomDeleterCopyable<int[]> deleter('3');
-        wstl::UniquePointer<int, CustomDeleterCopyable<int[]>&> up3(p3, deleter);
+        wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> up3(p3, deleter);
        
         CHECK_EQ(up3[0], 80);
         CHECK_EQ(up3[1], 1);
@@ -1365,7 +1371,7 @@ TEST_SUITE("Memory") {
         CHECK_EQ(up1->B, 14);
 
         wstl::UniquePointer<int[]> up2 = wstl::MakeUnique<int[]>(4);
-        CustomIota(&up2[0], &up2[4], 0);
+        CustomIota(up2.Get(), up2.Get() + 4, 0);
 
         CHECK_EQ(up2[0], 0);
         CHECK_EQ(up2[1], 1);

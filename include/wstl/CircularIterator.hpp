@@ -27,17 +27,17 @@ namespace wstl {
             typedef typename IteratorTraits<T>::PointerType PointerType;
             typedef typename IteratorTraits<T>::DifferenceType DifferenceType;
 
-            __WSTL_CONSTEXPR14__ __CircularIteratorCommon() : m_Begin(T()), m_Current(T()),
-                m_End(T()) {}
+            __WSTL_CONSTEXPR__ __CircularIteratorCommon() : m_Begin(T()), m_End(T()),
+                m_Current(T()) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIteratorCommon(T begin, T end, T start) :
+            __WSTL_CONSTEXPR__ __CircularIteratorCommon(T begin, T end, T start) :
                 m_Begin(begin), m_End(end), m_Current(start) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIteratorCommon(const __CircularIteratorCommon& other) :
+            __WSTL_CONSTEXPR__ __CircularIteratorCommon(const __CircularIteratorCommon& other) :
                 m_Begin(other.Begin()), m_End(other.End()), m_Current(other.Current()) {}
 
             template<typename U>
-            __WSTL_CONSTEXPR14__ __CircularIteratorCommon(const __CircularIteratorCommon<U>& other) :
+            __WSTL_CONSTEXPR__ __CircularIteratorCommon(const __CircularIteratorCommon<U>& other) :
                 m_Begin(other.Begin()), m_End(other.End()), m_Current(other.Current()) {}
 
             __WSTL_CONSTEXPR14__ __CircularIteratorCommon& operator=(const __CircularIteratorCommon& other) {
@@ -49,49 +49,44 @@ namespace wstl {
 
             template<typename U>
             __WSTL_CONSTEXPR14__ __CircularIteratorCommon& operator=(const __CircularIteratorCommon<U>& other) {
-                m_Begin = other.m_Begin;
-                m_End = other.m_End;
-                m_Current = other.m_Current;
+                m_Begin = other.Begin();
+                m_End = other.End();
+                m_Current = other.Current();
                 return *this;
             }
 
             /// @brief Returns the iterator pointing to the beginning
-            __WSTL_CONSTEXPR14__ T Begin() const {
+            __WSTL_CONSTEXPR__ T Begin() const {
                 return m_Begin;
             }
 
             /// @brief Returns the iterator pointing to the end
-            __WSTL_CONSTEXPR14__ T End() const {
+            __WSTL_CONSTEXPR__ T End() const {
                 return m_End;
             }
 
             /// @brief Returns the distance between the beginning and end iterators
             __WSTL_CONSTEXPR14__ size_t Size() const {
-                return Distance(m_Begin, m_End);
+                return size_t(Distance(m_Begin, m_End));
             }
 
-            /// @brief Checks whether the current iterator reached the end
-            __WSTL_CONSTEXPR14__ bool Empty() const {
+            /// @brief Checks whether there are elements to iterate over
+            __WSTL_CONSTEXPR__ bool Empty() const {
                 return m_Begin == m_End;
             }
 
-            /// @brief Deference operator
-            __WSTL_CONSTEXPR14__ ReferenceType operator*() const {
+            /// @brief Dereference operator
+            __WSTL_CONSTEXPR__ ReferenceType operator*() const {
                 return *m_Current;
             }
 
             /// @brief Arrow operator
-            __WSTL_CONSTEXPR14__ T operator->() const {
-                return m_Current;
-            }
-
-            /// @brief Conversion operator to the underlying type
-            __WSTL_CONSTEXPR14__ operator T() const {
+            __WSTL_CONSTEXPR__ T operator->() const {
                 return m_Current;
             }
 
             /// @brief Returns the current iterator
-            __WSTL_CONSTEXPR14__ T Current() const {
+            __WSTL_CONSTEXPR__ T Current() const {
                 return m_Current;
             }
 
@@ -123,18 +118,18 @@ namespace wstl {
 
             using CommonType::operator=;
             
-            __WSTL_CONSTEXPR14__ __CircularIterator() : CommonType() {}
+            __WSTL_CONSTEXPR__ __CircularIterator() : CommonType() {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(T begin, T end) : CommonType(begin, end, begin) {}
+            __WSTL_CONSTEXPR__ __CircularIterator(T begin, T end) : CommonType(begin, end, begin) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(T begin, T end, T start) : 
+            __WSTL_CONSTEXPR__ __CircularIterator(T begin, T end, T start) : 
                 CommonType(begin, end, start) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(const __CircularIterator& other) :
+            __WSTL_CONSTEXPR__ __CircularIterator(const __CircularIterator& other) :
                 CommonType(other) {}
 
             template<typename U>
-            __WSTL_CONSTEXPR14__ __CircularIterator(const __CircularIterator<U>& other) :
+            __WSTL_CONSTEXPR__ __CircularIterator(const __CircularIterator<U>& other) :
                 CommonType(other) {}
 
             __WSTL_CONSTEXPR14__ __CircularIterator operator=(const __CircularIterator& other) {
@@ -180,14 +175,18 @@ namespace wstl {
 
             using CommonType::operator=;
 
-            __WSTL_CONSTEXPR14__ __CircularIterator() : CommonType() {}
+            __WSTL_CONSTEXPR__ __CircularIterator() : CommonType() {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(T begin, T end) : CommonType(begin, end, begin) {}
+            __WSTL_CONSTEXPR__ __CircularIterator(T begin, T end) : CommonType(begin, end, begin) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(T begin, T end, T start) : 
+            __WSTL_CONSTEXPR__ __CircularIterator(T begin, T end, T start) : 
                 CommonType(begin, end, start) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(const __CircularIterator& other) :
+            __WSTL_CONSTEXPR__ __CircularIterator(const __CircularIterator& other) :
+                CommonType(other) {}
+
+            template<typename U>
+            __WSTL_CONSTEXPR__ __CircularIterator(const __CircularIterator<U>& other) :
                 CommonType(other) {}
 
             __WSTL_CONSTEXPR14__ __CircularIterator operator=(const __CircularIterator& other) {
@@ -220,9 +219,8 @@ namespace wstl {
             /// @return Reference to the updated iterator
             __WSTL_CONSTEXPR14__ __CircularIterator& operator--() {
                 if(this->m_Current == this->m_Begin) {
-                    ReverseIterator<T> reverse(this->m_End);
-                    ++reverse;
-                    this->m_Current = reverse.Base();
+                    T result = this->m_End;
+                    this->m_Current = --result;
                 }
                 else --this->m_Current;
                 return *this;
@@ -253,18 +251,18 @@ namespace wstl {
             
             using CommonType::operator=;
             
-            __WSTL_CONSTEXPR14__ __CircularIterator() : CommonType() {}
+            __WSTL_CONSTEXPR__ __CircularIterator() : CommonType() {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(T begin, T end) : CommonType(begin, end, begin) {}
+            __WSTL_CONSTEXPR__ __CircularIterator(T begin, T end) : CommonType(begin, end, begin) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(T begin, T end, T start) : 
+            __WSTL_CONSTEXPR__ __CircularIterator(T begin, T end, T start) : 
                 CommonType(begin, end, start) {}
 
-            __WSTL_CONSTEXPR14__ __CircularIterator(const __CircularIterator& other) :
+            __WSTL_CONSTEXPR__ __CircularIterator(const __CircularIterator& other) :
                 CommonType(other) {}
 
             template<typename U>
-            __WSTL_CONSTEXPR14__ __CircularIterator(const __CircularIterator<U>& other) :
+            __WSTL_CONSTEXPR__ __CircularIterator(const __CircularIterator<U>& other) :
                 CommonType(other) {}
             
             __WSTL_CONSTEXPR14__ __CircularIterator operator=(const __CircularIterator& other) {
@@ -296,11 +294,7 @@ namespace wstl {
             /// @brief Pre-decrement operator - moves the iterator backwards by one element
             /// @return Reference to the updated iterator
             __WSTL_CONSTEXPR14__ __CircularIterator& operator--() {
-                if(this->m_Current == this->m_Begin) {
-                    ReverseIterator<T> reverse(this->m_End);
-                    ++reverse;
-                    this->m_Current = reverse.Base();
-                }
+                if(this->m_Current == this->m_Begin) this->m_Current = this->m_End - 1;
                 else --this->m_Current;
                 return *this;
             }
@@ -337,6 +331,7 @@ namespace wstl {
     }
 
     /// @brief A wrapper class for iterators that allows circular iteration
+    /// @details Doesn't have usual end-of-range, instead it wraps around to the beginning
     /// @tparam T Type of the underlying iterator 
     /// @note Input and output iterators are not supported
     /// @ingroup iterator
@@ -356,29 +351,29 @@ namespace wstl {
         using InternalType::operator=;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ CircularIterator() : InternalType() {}
+        __WSTL_CONSTEXPR__ CircularIterator() : InternalType() {}
 
         /// @brief Parameterized constructor
         /// @param begin Iterator pointing to the beginning
         /// @param end Iterator pointing to the end
-        __WSTL_CONSTEXPR14__ CircularIterator(T begin, T end) : InternalType(begin, end, begin) {}
+        __WSTL_CONSTEXPR__ CircularIterator(T begin, T end) : InternalType(begin, end, begin) {}
 
         /// @brief Parameterized constructor with a starting point
         /// @param begin Iterator pointing to the beginning
         /// @param end Iterator pointing to the end
         /// @param start Iterator pointing to the starting point
-        __WSTL_CONSTEXPR14__ CircularIterator(T begin, T end, T start) : 
+        __WSTL_CONSTEXPR__ CircularIterator(T begin, T end, T start) : 
             InternalType(begin, end, start) {}
 
         /// @brief Copy constructor
         /// @param other Circular iterator to copy from
-        __WSTL_CONSTEXPR14__ CircularIterator(const CircularIterator& other) :
+        __WSTL_CONSTEXPR__ CircularIterator(const CircularIterator& other) :
             InternalType(other) {}
         
         /// @brief Templated copy constructor
         /// @param other Circular iterator to copy from
         template<typename U>
-        __WSTL_CONSTEXPR14__ CircularIterator(const CircularIterator<U>& other) :
+        __WSTL_CONSTEXPR__ CircularIterator(const CircularIterator<U>& other) :
             InternalType(other) {}
 
         /// @brief Assignment operator
@@ -448,81 +443,41 @@ namespace wstl {
     /// @return The difference between the two iterators, or undefined value if the iterators do not belong to the same range
     /// @ingroup iterator
     template<typename T>
-    __WSTL_NODISCARD__ __WSTL_CONSTEXPR14__ 
+    __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ 
     typename IteratorTraits<T>::DifferenceType operator-(CircularIterator<T>& a, CircularIterator<T>& b) {
-        return T(a) - T(b);
+        return a.Current() - b.Current();
     }
 
     // Comparison operators
 
     template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator==(const CircularIterator<T>& a, const CircularIterator<T>& b) {
-        return T(a) == T(b);
+    __WSTL_CONSTEXPR__ inline bool operator==(const CircularIterator<T>& a, const CircularIterator<T>& b) {
+        return a.Current() == b.Current();
     }
 
     template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator==(const CircularIterator<T>& a, T b) {
-        return T(a) == b;
+    __WSTL_CONSTEXPR__ inline bool operator==(const CircularIterator<T>& a, T b) {
+        return a.Current() == b;
     }
 
     template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator==(T a, const CircularIterator<T>& b) {
-        return a == T(b);
+    __WSTL_CONSTEXPR__ inline bool operator==(T a, const CircularIterator<T>& b) {
+        return a == b.Current();
     }
 
     template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator!=(const CircularIterator<T>& a, const CircularIterator<T>& b) {
+    __WSTL_CONSTEXPR__ inline bool operator!=(const CircularIterator<T>& a, const CircularIterator<T>& b) {
         return !(a == b);
     }
 
     template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator!=(const CircularIterator<T>& a, T b) {
+    __WSTL_CONSTEXPR__ inline bool operator!=(const CircularIterator<T>& a, T b) {
         return !(a == b);
     }
 
     template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator!=(T a, const CircularIterator<T>& b) {
+    __WSTL_CONSTEXPR__ inline bool operator!=(T a, const CircularIterator<T>& b) {
         return !(a == b);
-    }
-
-    /// @brief Checks if one iterator is less than another, only makes sense when iterators belong to the same range
-    /// @param a Iterator to check
-    /// @param b Iterator to check against
-    /// @return True if the iterators are equal, false otherwise
-    /// @ingroup iterator
-    template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator<(const CircularIterator<T>& a, const CircularIterator<T>& b) {
-        return T(a) < T(b);
-    }
-
-    /// @brief Checks if one iterator is less than or equal to another, only makes sense when iterators belong to the same range
-    /// @param a Iterator to check
-    /// @param b Iterator to check against
-    /// @return True if the first iterator is less than or equal to the second, false otherwise
-    /// @ingroup iterator
-    template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator<=(const CircularIterator<T>& a, const CircularIterator<T>& b) {
-        return !(b < a);
-    }
-
-    /// @brief Checks if one iterator is greater than another, only makes sense when iterators belong to the same range
-    /// @param a Iterator to check
-    /// @param b Iterator to check against
-    /// @return True if the first iterator is greater than the second, false otherwise
-    /// @ingroup iterator
-    template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator>(const CircularIterator<T>& a, const CircularIterator<T>& b) {
-        return b < a;
-    }
-
-    /// @brief Checks if one iterator is greater than or equal to another, only makes sense when iterators belong to the same range
-    /// @param a Iterator to check
-    /// @param b Iterator to check against
-    /// @return True if the first iterator is greater than or equal to the second, false otherwise
-    /// @ingroup iterator
-    template<typename T>
-    __WSTL_CONSTEXPR14__ inline bool operator>=(const CircularIterator<T>& a, const CircularIterator<T>& b) {
-        return !(a < b);
     }
 }
 

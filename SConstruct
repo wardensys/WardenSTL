@@ -31,8 +31,17 @@ AddOption(
     help='Automatically apply clang-tidy fixes'
 )
 
+AddOption(
+    '--sanitize-type',
+    dest='sanitize_type',
+    type='string',
+    default='none',
+    help='Type of sanitizer to use, on gcc/clang paired with USan (address - gcc/clang/msvc; thread - gcc/clang, memory - clang)'
+)
+
 compiler = GetOption('compiler')
 cppstd = GetOption('cppstd')
+sanitizeType = GetOption('sanitize_type')
 
 GNU_COMPILER_FLAGS = [
     f'-std=c++{cppstd}', 
@@ -44,7 +53,10 @@ GNU_COMPILER_FLAGS = [
     '-Werror',
     '-Wno-variadic-macros',
     '-Wno-long-long',
-    '-Wno-deprecated-declarations'
+    '-Wno-deprecated-declarations',
+    '-g',
+    '-O1',
+    '-fno-omit-frame-pointer'
 ]
 
 COMPILER_FLAGS = {
@@ -73,6 +85,21 @@ env = Environment(
 if compiler is not None: 
     env['CXX'] = compiler
 
+if sanitizeType != 'none':
+    if env['CXX'] == 'cl' and sanitizeType == 'address':
+        env.Append(CXXFLAGS = ['/fsanitize=address', '/Zi'])
+    elif env['CXX'] == 'clang++':
+        if sanitizeType == 'memory': env.Append('-fsanitize-memory-track-origins=2')
+        env.Append(
+            CXXFLAGS = [f'-fsanitize=undefined,{sanitizeType}', '-fno-sanitize-recover=undefined'],
+            LINKFLAGS = f'-fsanitize=undefined,{sanitizeType}'
+        )
+    elif env['CXX'] == 'g++':
+        env.Append(
+            CXXFLAGS = [f'-fsanitize=undefined,{sanitizeType}', '-fno-sanitize-recover=undefined'],
+            LINKFLAGS = f'-fsanitize=undefined,{sanitizeType}'
+        )
+    
 env.Append(
     CXXFLAGS = COMPILER_FLAGS[env['CXX']],
     CPPDEFINES = [
@@ -96,7 +123,7 @@ env.Append(
 if cppstd == '98':
     env.Append(CPPDEFINES = 'DOCTEST_CONFIG_NO_POSIX_SIGNALS')
 
-print(f"\nUsing {compiler if compiler is not None else 'default'} compiler.")
+print(f"\nUsing {compiler if compiler is not None else 'default'} compiler, '{sanitizeType}' sanitizer.")
 print(f"Using C++{cppstd} standard.")
 print(f"\nCompiler info:\n{env.backtick(f'{env["CXX"]} {'' if env["CXX"] == 'cl' else '--version'}')}")
 

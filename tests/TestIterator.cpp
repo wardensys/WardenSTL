@@ -137,182 +137,6 @@ struct MoveOnlyIterator2 {
 };
 #endif
 
-struct InputIterator : wstl::Iterator<wstl::InputIteratorTag, int> {};
-struct OutputIterator : wstl::Iterator<wstl::OutputIteratorTag, int> {};
-
-template<typename T>
-struct ForwardIterator : wstl::Iterator<wstl::ForwardIteratorTag, T> {
-    ForwardIterator() : Ptr(__WSTL_NULLPTR__) {}
-    ForwardIterator(T* ptr) : Ptr(ptr) {}
-    ForwardIterator(const ForwardIterator& other) : Ptr(other.Ptr) {}
-
-    ForwardIterator& operator=(const ForwardIterator& other) {
-        Ptr = other.Ptr;
-        return *this;
-    }
-
-    ForwardIterator& operator=(T* ptr) {
-        Ptr = ptr;
-        return *this;
-    }
-
-    T& operator*() const {
-        return *Ptr;
-    }
-
-    T* operator->() const {
-        return Ptr;
-    }
-
-    ForwardIterator& operator++() {
-        ++Ptr;
-        return *this;
-    }
-
-    ForwardIterator operator++(int) {
-        T* temp = Ptr;
-        ++Ptr;
-        return ForwardIterator(temp);
-    }
-
-    operator T*() const {
-        return Ptr;
-    }
-
-    T* Ptr;
-};
-
-template<typename T>
-bool operator==(const ForwardIterator<T>& a, const ForwardIterator<T>& b) {
-    return a.Ptr == b.Ptr;
-}
-
-template<typename T>
-bool operator!=(const ForwardIterator<T>& a, const ForwardIterator<T>& b) {
-    return !(a == b);
-}
-
-template<typename T>
-struct BidirectionalIterator : wstl::Iterator<wstl::BidirectionalIteratorTag, T> {
-    BidirectionalIterator() : Ptr(__WSTL_NULLPTR__) {}
-    BidirectionalIterator(T* ptr) : Ptr(ptr) {}
-    BidirectionalIterator(const BidirectionalIterator& other) : Ptr(other.Ptr) {}
-
-    BidirectionalIterator& operator=(const BidirectionalIterator& other) {
-        Ptr = other.Ptr;
-        return *this;
-    }
-
-    BidirectionalIterator& operator=(T* ptr) {
-        Ptr = ptr;
-        return *this;
-    }
-
-    T& operator*() const {
-        return *Ptr;
-    }
-
-    T* operator->() const {
-        return Ptr;
-    }
-
-    BidirectionalIterator& operator++() {
-        ++Ptr;
-        return *this;
-    }
-
-    BidirectionalIterator operator++(int) {
-        T* temp = Ptr;
-        ++Ptr;
-        return BidirectionalIterator(temp);
-    }
-
-    BidirectionalIterator& operator--() {
-        --Ptr;
-        return *this;
-    }
-
-    BidirectionalIterator operator--(int) {
-        T* temp = Ptr;
-        --Ptr;
-        return BidirectionalIterator(temp);
-    }
-
-    operator T*() const {
-        return Ptr;
-    }
-
-    T* Ptr;
-};
-
-template<typename T>
-struct RandomAccessIterator : wstl::Iterator<wstl::RandomAccessIteratorTag, T> {
-    RandomAccessIterator() : Ptr(__WSTL_NULLPTR__) {}
-    RandomAccessIterator(T* ptr) : Ptr(ptr) {}
-    RandomAccessIterator(const RandomAccessIterator& other) : Ptr(other.Ptr) {}
-
-    RandomAccessIterator& operator=(const RandomAccessIterator& other) {
-        Ptr = other.Ptr;
-        return *this;
-    }
-
-    RandomAccessIterator& operator=(T* ptr) {
-        Ptr = ptr;
-        return *this;
-    }
-
-    T& operator*() const {
-        return *Ptr;
-    }
-
-    T* operator->() const {
-        return Ptr;
-    }
-
-    RandomAccessIterator& operator++() {
-        ++Ptr;
-        return *this;
-    }
-
-    RandomAccessIterator operator++(int) {
-        T* temp = Ptr;
-        ++Ptr;
-        return RandomAccessIterator(temp);
-    }
-
-    RandomAccessIterator& operator--() {
-        --Ptr;
-        return *this;
-    }
-
-    RandomAccessIterator operator--(int) {
-        T* temp = Ptr;
-        --Ptr;
-        return RandomAccessIterator(temp);
-    }
-
-    RandomAccessIterator operator+=(int count) {
-        Ptr += count;
-        return *this;
-    }
-
-    RandomAccessIterator operator-=(int count) {
-        Ptr -= count;
-        return *this;
-    }
-
-    operator T*() const {
-        return Ptr;
-    }
-
-    T* Ptr;
-};
-
-template<typename T>
-ptrdiff_t operator-(const RandomAccessIterator<T>& a, const RandomAccessIterator<T>& b) {
-    return a.Ptr - b.Ptr;
-}
-
 namespace {
     const size_t SIZE = 9;
     int dataA[SIZE] = {4, 5, 9, 1, 10, 6, 3, 7, 2};
@@ -577,6 +401,36 @@ TEST_SUITE("Iterator") {
         CHECK_EQ(it1 - it3, it2 - it4);
     }
 
+    TEST_CASE("ReverseIterator traits and typedefs") {
+        // Bidirectional iterator
+        typedef wstl::ReverseIterator<BidirectionalIterator<int> > BidirectionalType;
+        CHECK((wstl::IsSame<BidirectionalType::IteratorCategory, wstl::BidirectionalIteratorTag>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::ValueType, int>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::DifferenceType, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::PointerType, int*>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::ReferenceType, int&>::Value));
+
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::iterator_category, std::bidirectional_iterator_tag>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::value_type, int>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::difference_type, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::pointer, int*>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::reference, int&>::Value));
+
+        // Random-access iterator
+        typedef wstl::ReverseIterator<RandomAccessIterator<int> > RandomAccessType;
+        CHECK((wstl::IsSame<RandomAccessType::IteratorCategory, wstl::RandomAccessIteratorTag>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::ValueType, int>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::DifferenceType, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::PointerType, int*>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::ReferenceType, int&>::Value));
+
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::iterator_category, std::random_access_iterator_tag>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::value_type, int>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::difference_type, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::pointer, int*>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::reference, int&>::Value));
+    }
+
     TEST_CASE("MakeReverseIterator") {
         wstl::ReverseIterator<int*> it1(dataA + 4);
         wstl::ReverseIterator<int*> it2 = wstl::MakeReverseIterator(dataA + 4);
@@ -764,6 +618,53 @@ TEST_SUITE("Iterator") {
         CHECK_EQ(it1 - it3, it2 - it4);
     }
 
+    TEST_CASE("MoveIterator traits and typedefs") {
+        // Forward iterator
+        typedef wstl::MoveIterator<ForwardIterator<int> > ForwardType;
+        CHECK((wstl::IsSame<ForwardType::IteratorCategory, wstl::ForwardIteratorTag>::Value));
+        CHECK((wstl::IsSame<ForwardType::ValueType, int>::Value));
+        CHECK((wstl::IsSame<ForwardType::DifferenceType, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<ForwardType::PointerType, ForwardIterator<int> >::Value));
+        CHECK((wstl::IsSame<ForwardType::ReferenceType, int&&>::Value));
+        CHECK((wstl::IsSame<ForwardType::IteratorType, ForwardIterator<int> >::Value));
+
+        CHECK((wstl::IsSame<std::iterator_traits<ForwardType>::iterator_category, std::forward_iterator_tag>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<ForwardType>::value_type, int>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<ForwardType>::difference_type, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<ForwardType>::pointer, ForwardIterator<int> >::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<ForwardType>::reference, int&&>::Value));
+
+        // Bidirectional iterator
+        typedef wstl::MoveIterator<BidirectionalIterator<int> > BidirectionalType;
+        CHECK((wstl::IsSame<BidirectionalType::IteratorCategory, wstl::BidirectionalIteratorTag>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::ValueType, int>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::DifferenceType, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::PointerType, BidirectionalIterator<int> >::Value));
+        CHECK((wstl::IsSame<BidirectionalType::ReferenceType, int&&>::Value));
+        CHECK((wstl::IsSame<BidirectionalType::IteratorType, BidirectionalIterator<int> >::Value));
+
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::iterator_category, std::bidirectional_iterator_tag>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::value_type, int>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::difference_type, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::pointer, BidirectionalIterator<int> >::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<BidirectionalType>::reference, int&&>::Value));
+
+        // Random-access iterator
+        typedef wstl::MoveIterator<RandomAccessIterator<int> > RandomAccessType;
+        CHECK((wstl::IsSame<RandomAccessType::IteratorCategory, wstl::RandomAccessIteratorTag>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::ValueType, int>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::DifferenceType, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::PointerType, RandomAccessIterator<int> >::Value));
+        CHECK((wstl::IsSame<RandomAccessType::ReferenceType, int&&>::Value));
+        CHECK((wstl::IsSame<RandomAccessType::IteratorType, RandomAccessIterator<int> >::Value));
+
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::iterator_category, std::random_access_iterator_tag>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::value_type, int>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::difference_type, ptrdiff_t>::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::pointer, RandomAccessIterator<int> >::Value));
+        CHECK((wstl::IsSame<std::iterator_traits<RandomAccessType>::reference, int&&>::Value));
+    }
+
     TEST_CASE("MakeMoveIterator") {
         MovableData<int> data[] = {MovableData<int>(1), MovableData<int>(2), MovableData<int>(3)};
 
@@ -912,8 +813,8 @@ TEST_SUITE("Iterator") {
         int arr[] = {1, 2, 3, 4, 5};
         const int carr[] = {1, 2, 3, 4, 5};
 
-        CHECK_EQ(ARRAY_SIZE(arr), 5UL);
-        CHECK_EQ(ARRAY_SIZE(carr), 5UL);
+        CHECK_EQ(WSTL_ARRAY_SIZE(arr), 5UL);
+        CHECK_EQ(WSTL_ARRAY_SIZE(carr), 5UL);
     }
 
     TEST_CASE("Size") {

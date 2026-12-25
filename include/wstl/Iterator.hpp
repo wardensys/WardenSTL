@@ -220,7 +220,7 @@ namespace wstl {
     /// @ingroup iterator
     #define WSTL_ITERATOR_STDTRAITS_COMPAT(temp, iterator) namespace std { \
         temp \
-        struct iterator_traits<iterator> { \
+        struct iterator_traits<iterator > { \
             typedef typename iterator::DifferenceType difference_type; \
             typedef typename iterator::ValueType value_type; \
             typedef typename iterator::PointerType pointer; \
@@ -1262,14 +1262,15 @@ namespace wstl {
 
     // Size
     
-    /// @brief A compile-time function that returns the size of an array
-    /// @param array A reference to the array
-    /// @return A reference to a character array of size `N`, allowing compile-time size deduction
-    /// @ingroup containers
-    template<typename T, size_t N>
-    char(&ArraySize(T(&array)[N]))[N];
+    namespace __private {
+        template<typename T, size_t N>
+        char(&__ArraySize(T(&array)[N]))[N];
+    }
 
-    #define ARRAY_SIZE(a) sizeof(wstl::ArraySize(a))
+    /// @brief Compile-time macro that returns the size of an array
+    /// @param a Reference to the array
+    /// @ingroup containers
+    #define WSTL_ARRAY_SIZE(a) (sizeof(wstl::__private::__ArraySize(a)))
     
     /// @brief Returns the number of elements in a raw array
     /// @param - A reference to the array

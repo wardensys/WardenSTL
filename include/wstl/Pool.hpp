@@ -11,7 +11,6 @@
 #include "PlacementNew.hpp"
 #include "StandardExceptions.hpp"
 #include "NullPointer.hpp"
-#include "BoundedIterator.hpp"
 #include "private/Error.hpp"
 #include "private/Swap.hpp"
 #include "Bitset.hpp"

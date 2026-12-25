@@ -9,6 +9,7 @@
 #include <iostream>
 #include <algorithm>
 #include <wstl/NullPointer.hpp>
+#include <wstl/Iterator.hpp>
 
 
 #ifndef __WSTL_CXX11__
@@ -39,6 +40,13 @@ struct CustomForwardIterator {
 
     CustomForwardIterator() : m_Iterator() {}
     CustomForwardIterator(T iterator) : m_Iterator(iterator) {}
+
+    template<typename U>
+    CustomForwardIterator(const CustomForwardIterator<U>& other) : m_Iterator(T(other.GetIterator())) {}
+
+    T GetIterator() const {
+        return m_Iterator;
+    }
 
     reference operator*() const {
         return *m_Iterator;
@@ -303,4 +311,189 @@ bool operator!=(const MovableData<T>& a, const MovableData<T>& b) {
 }
 
 #endif
+
+struct InputIterator : wstl::Iterator<wstl::InputIteratorTag, int> {};
+struct OutputIterator : wstl::Iterator<wstl::OutputIteratorTag, int> {};
+
+template<typename T>
+struct ForwardIterator : wstl::Iterator<wstl::ForwardIteratorTag, T> {
+    ForwardIterator() : Ptr(__WSTL_NULLPTR__) {}
+    ForwardIterator(T* ptr) : Ptr(ptr) {}
+    ForwardIterator(const ForwardIterator& other) : Ptr(other.Ptr) {}
+
+    template<typename U>
+    ForwardIterator(const ForwardIterator<U>& other) : Ptr(reinterpret_cast<T*>(other.Ptr)) {}
+
+    ForwardIterator& operator=(const ForwardIterator& other) {
+        Ptr = other.Ptr;
+        return *this;
+    }
+
+    ForwardIterator& operator=(T* ptr) {
+        Ptr = ptr;
+        return *this;
+    }
+
+    T& operator*() const {
+        return *Ptr;
+    }
+
+    T* operator->() const {
+        return Ptr;
+    }
+
+    ForwardIterator& operator++() {
+        ++Ptr;
+        return *this;
+    }
+
+    ForwardIterator operator++(int) {
+        T* temp = Ptr;
+        ++Ptr;
+        return ForwardIterator(temp);
+    }
+
+    operator T*() const {
+        return Ptr;
+    }
+
+    T* Ptr;
+};
+
+template<typename T>
+bool operator==(const ForwardIterator<T>& a, const ForwardIterator<T>& b) {
+    return a.Ptr == b.Ptr;
+}
+
+template<typename T>
+bool operator!=(const ForwardIterator<T>& a, const ForwardIterator<T>& b) {
+    return !(a == b);
+}
+
+template<typename T>
+struct BidirectionalIterator : wstl::Iterator<wstl::BidirectionalIteratorTag, T> {
+    BidirectionalIterator() : Ptr(__WSTL_NULLPTR__) {}
+    BidirectionalIterator(T* ptr) : Ptr(ptr) {}
+    BidirectionalIterator(const BidirectionalIterator& other) : Ptr(other.Ptr) {}
+
+    template<typename U>
+    BidirectionalIterator(const BidirectionalIterator<U>& other) : Ptr(reinterpret_cast<T*>(other.Ptr)) {}
+
+    BidirectionalIterator& operator=(const BidirectionalIterator& other) {
+        Ptr = other.Ptr;
+        return *this;
+    }
+
+    BidirectionalIterator& operator=(T* ptr) {
+        Ptr = ptr;
+        return *this;
+    }
+
+    T& operator*() const {
+        return *Ptr;
+    }
+
+    T* operator->() const {
+        return Ptr;
+    }
+
+    BidirectionalIterator& operator++() {
+        ++Ptr;
+        return *this;
+    }
+
+    BidirectionalIterator operator++(int) {
+        T* temp = Ptr;
+        ++Ptr;
+        return BidirectionalIterator(temp);
+    }
+
+    BidirectionalIterator& operator--() {
+        --Ptr;
+        return *this;
+    }
+
+    BidirectionalIterator operator--(int) {
+        T* temp = Ptr;
+        --Ptr;
+        return BidirectionalIterator(temp);
+    }
+
+    operator T*() const {
+        return Ptr;
+    }
+
+    T* Ptr;
+};
+
+template<typename T>
+struct RandomAccessIterator : wstl::Iterator<wstl::RandomAccessIteratorTag, T> {
+    RandomAccessIterator() : Ptr(__WSTL_NULLPTR__) {}
+    RandomAccessIterator(T* ptr) : Ptr(ptr) {}
+    RandomAccessIterator(const RandomAccessIterator& other) : Ptr(other.Ptr) {}
+
+    template<typename U>
+    RandomAccessIterator(const RandomAccessIterator<U>& other) : Ptr(reinterpret_cast<T*>(other.Ptr)) {}
+
+    RandomAccessIterator& operator=(const RandomAccessIterator& other) {
+        Ptr = other.Ptr;
+        return *this;
+    }
+
+    RandomAccessIterator& operator=(T* ptr) {
+        Ptr = ptr;
+        return *this;
+    }
+
+    T& operator*() const {
+        return *Ptr;
+    }
+
+    T* operator->() const {
+        return Ptr;
+    }
+
+    RandomAccessIterator& operator++() {
+        ++Ptr;
+        return *this;
+    }
+
+    RandomAccessIterator operator++(int) {
+        T* temp = Ptr;
+        ++Ptr;
+        return RandomAccessIterator(temp);
+    }
+
+    RandomAccessIterator& operator--() {
+        --Ptr;
+        return *this;
+    }
+
+    RandomAccessIterator operator--(int) {
+        T* temp = Ptr;
+        --Ptr;
+        return RandomAccessIterator(temp);
+    }
+
+    RandomAccessIterator operator+=(int count) {
+        Ptr += count;
+        return *this;
+    }
+
+    RandomAccessIterator operator-=(int count) {
+        Ptr -= count;
+        return *this;
+    }
+
+    operator T*() const {
+        return Ptr;
+    }
+
+    T* Ptr;
+};
+
+template<typename T>
+ptrdiff_t operator-(const RandomAccessIterator<T>& a, const RandomAccessIterator<T>& b) {
+    return a.Ptr - b.Ptr;
+}
 #endif

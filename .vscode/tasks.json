@@ -7,6 +7,13 @@
             "description": "Select C++ standard",
             "options": ["98", "03", "11", "14", "17", "20", "23"],
             "default": "11"
+        },
+        {
+            "id": "sanitizeType",
+            "type":"pickString",
+            "description": "Select sanitize type to use",
+            "options": ["none", "address", "thread", "memory"],
+            "default": "none"
         }
     ],
     "tasks": [
@@ -111,31 +118,13 @@
             "problemMatcher": "$gcc"
         },
         {
-            "label": "Build Unit Tests",
-            "type": "shell",
-            "command": "scons",
-            "args": [
-                "test",
-                "--cppstd=${input:cppStandard}"
-            ],
-            "group": "test",
-            "problemMatcher": "$gcc",
-            "presentation": {
-                "reveal": "silent",
-                "focus": false,
-                "panel": "dedicated",
-                "showReuseMessage": true,
-                "clear": true,
-                "revealProblems": "onProblem"
-            }
-        },
-        {
-            "label": "Run Unit Tests",
+            "label": "Run Unit Tests & Sanitize",
             "type": "shell",
             "command": "scons",
             "args": [
                 "run_test",
-                "--cppstd=${input:cppStandard}"
+                "--cppstd=${input:cppStandard}",
+                "--sanitize-type=${input:sanitizeType}"
             ],
             "group": "test",
             "problemMatcher": "$gcc",
@@ -152,7 +141,7 @@
             "label": "Run All Tests",
             "dependsOn": [
                 "Syntax Checks",
-                "Run Unit Tests"
+                "Run Unit Tests & Sanitize"
             ],
             "dependsOrder": "sequence",
             "problemMatcher": []

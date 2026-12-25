@@ -98,8 +98,8 @@ TEST_SUITE("Numeric") {
         bool equal = std::equal(BeginImpl(expected), EndImpl(expected), BeginImpl(result));
         CHECK(equal);
 
-        resultPtr = wstl::PartialSum(BeginImpl(data), EndImpl(data), BeginImpl(result), std::multiplies<int>());
-        expectedPtr = std::partial_sum(BeginImpl(data), EndImpl(data), BeginImpl(expected), std::multiplies<int>());   
+        resultPtr = wstl::PartialSum(BeginImpl(data), EndImpl(data), BeginImpl(result), std::minus<int>());
+        expectedPtr = std::partial_sum(BeginImpl(data), EndImpl(data), BeginImpl(expected), std::minus<int>());   
         
         d1 = std::distance(result, resultPtr);
         d2 = std::distance(expected, expectedPtr);
