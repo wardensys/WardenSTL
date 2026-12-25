@@ -330,12 +330,12 @@ namespace wstl {
 
         if((value & 0xF0U) == 0) { 
             count += 4; 
-            value <<= 4; 
+            value = static_cast<T>(value << 4);
         }
 
         if((value & 0xC0U) == 0) { 
             count += 2; 
-            value <<= 2; 
+            value = static_cast<T>(value << 2); 
         }
 
         if((value & 0x80U) == 0) count += 1;
@@ -366,17 +366,17 @@ namespace wstl {
 
         if((value & 0xFF00U) == 0) {
             count += 8;
-            value <<= 8;
+            value = static_cast<T>(value << 8);
         }
 
         if((value & 0xF000U) == 0) { 
             count += 4; 
-            value <<= 4; 
+            value = static_cast<T>(value << 4); 
         }
 
         if((value & 0xC000U) == 0) { 
             count += 2; 
-            value <<= 2; 
+            value = static_cast<T>(value << 2); 
         }
 
         if((value & 0x8000U) == 0) count += 1;
@@ -407,22 +407,22 @@ namespace wstl {
 
         if((value & 0xFFFF0000UL) == 0) {
             count += 16;
-            value <<= 16;
+            value = static_cast<T>(value << 16);
         }
 
         if((value & 0xFF000000UL) == 0) {
             count += 8;
-            value <<= 8;
+            value = static_cast<T>(value << 8);
         }
 
         if((value & 0xF0000000UL) == 0) { 
             count += 4; 
-            value <<= 4; 
+            value = static_cast<T>(value << 4); 
         }
 
         if((value & 0xC0000000UL) == 0) { 
             count += 2; 
-            value <<= 2; 
+            value = static_cast<T>(value << 2); 
         }
 
         if((value & 0x80000000UL) == 0) count += 1;
@@ -454,27 +454,27 @@ namespace wstl {
 
         if((value & 0xFFFFFFFF00000000ULL) == 0) {
             count += 32;
-            value <<= 32;
+            value = static_cast<T>(value << 32);
         }
 
         if((value & 0xFFFF000000000000ULL) == 0) {
             count += 16;
-            value <<= 16;
+            value = static_cast<T>(value << 16);
         }
 
         if((value & 0xFF00000000000000ULL) == 0) {
             count += 8;
-            value <<= 8;
+            value = static_cast<T>(value << 8);
         }
 
         if((value & 0xF000000000000000ULL) == 0) { 
             count += 4; 
-            value <<= 4; 
+            value = static_cast<T>(value << 4); 
         }
 
         if((value & 0xC000000000000000ULL) == 0) { 
             count += 2; 
-            value <<= 2; 
+            value = static_cast<T>(value << 2); 
         }
 
         if((value & 0x8000000000000000ULL) == 0) count += 1;
@@ -538,12 +538,12 @@ namespace wstl {
 
         if((value & 0xFU) == 0) { 
             count += 4; 
-            value >>= 4; 
+            value = static_cast<T>(value >> 4); 
         }
 
         if((value & 0x3U) == 0) { 
             count += 2; 
-            value >>= 2; 
+            value = static_cast<T>(value >> 2); 
         }
 
         if((value & 0x1U) == 0) count += 1;
@@ -574,17 +574,17 @@ namespace wstl {
 
         if((value & 0xFFU) == 0) { 
             count += 8; 
-            value >>= 8; 
+            value = static_cast<T>(value >> 8); 
         }
 
         if((value & 0xFU) == 0) { 
             count += 4; 
-            value >>= 4; 
+            value = static_cast<T>(value >> 4); 
         }
 
         if((value & 0x3U) == 0) { 
             count += 2; 
-            value >>= 2; 
+            value = static_cast<T>(value >> 2); 
         }
 
         if((value & 0x1U) == 0) count += 1;
@@ -615,22 +615,22 @@ namespace wstl {
 
         if((value & 0xFFFFUL) == 0) { 
             count += 16; 
-            value >>= 16; 
+            value = static_cast<T>(value >> 16); 
         }
 
         if((value & 0xFFUL) == 0) { 
             count += 8; 
-            value >>= 8; 
+            value = static_cast<T>(value >> 8); 
         }
 
         if((value & 0xFUL) == 0) { 
             count += 4; 
-            value >>= 4; 
+            value = static_cast<T>(value >> 4); 
         }
 
         if((value & 0x3UL) == 0) { 
             count += 2; 
-            value >>= 2; 
+            value = static_cast<T>(value >> 2); 
         }
 
         if((value & 0x1UL) == 0) count += 1;
@@ -662,27 +662,27 @@ namespace wstl {
 
         if((value & 0xFFFFFFFFULL) == 0) { 
             count += 32; 
-            value >>= 32; 
+            value = static_cast<T>(value >> 32); 
         }
 
         if((value & 0xFFFFULL) == 0) { 
             count += 16; 
-            value >>= 16; 
+            value = static_cast<T>(value >> 16); 
         }
 
         if((value & 0xFFULL) == 0) { 
             count += 8; 
-            value >>= 8; 
+            value = static_cast<T>(value >> 8); 
         }
 
         if((value & 0xFULL) == 0) { 
             count += 4; 
-            value >>= 4; 
+            value = static_cast<T>(value >> 4); 
         }
 
         if((value & 0x3ULL) == 0) { 
             count += 2; 
-            value >>= 2; 
+            value = static_cast<T>(value >> 2); 
         }
 
         if((value & 0x1ULL) == 0) count += 1;
@@ -750,12 +750,12 @@ namespace wstl {
 
         if((value & 0xF0U) == 0xF0U) {
             count += 4;
-            value <<= 4;
+            value = static_cast<T>(value << 4);
         }
 
         if((value & 0xC0U) == 0xC0U) {
             count += 2;
-            value <<= 2;
+            value = static_cast<T>(value << 2);
         }
 
         if((value & 0x80U) == 0x80U) count += 1;
@@ -790,17 +790,17 @@ namespace wstl {
 
         if((value & 0xFF00U) == 0xFF00U) {
             count += 8;
-            value <<= 8;
+            value = static_cast<T>(value << 8);
         }
 
         if((value & 0xF000U) == 0xF000U) {
             count += 4;
-            value <<= 4;
+            value = static_cast<T>(value << 4);
         }
 
         if((value & 0xC000U) == 0xC000U) {
             count += 2;
-            value <<= 2;
+            value = static_cast<T>(value << 2);
         }
 
         if((value & 0x8000U) == 0x8000U) count += 1;
@@ -835,22 +835,22 @@ namespace wstl {
 
         if((value & 0xFFFF0000UL) == 0xFFFF0000UL) {
             count += 16;
-            value <<= 16;
+            value = static_cast<T>(value << 16);
         }
 
         if((value & 0xFF000000UL) == 0xFF000000UL) {
             count += 8;
-            value <<= 8;
+            value = static_cast<T>(value << 8);
         }
 
         if((value & 0xF0000000UL) == 0xF0000000UL) {
             count += 4;
-            value <<= 4;
+            value = static_cast<T>(value << 4);
         }
 
         if((value & 0xC0000000UL) == 0xC0000000UL) {
             count += 2;
-            value <<= 2;
+            value = static_cast<T>(value << 2);
         }
 
         if((value & 0x80000000UL) == 0x80000000UL) count += 1;
@@ -886,27 +886,27 @@ namespace wstl {
 
         if((value & 0xFFFFFFFF00000000ULL) == 0xFFFFFFFF00000000ULL) {
             count += 32;
-            value <<= 32;
+            value = static_cast<T>(value << 32);
         }
 
         if((value & 0xFFFF000000000000ULL) == 0xFFFF000000000000ULL) {
             count += 16;
-            value <<= 16;
+            value = static_cast<T>(value << 16);
         }
 
         if((value & 0xFF00000000000000ULL) == 0xFF00000000000000ULL) {
             count += 8;
-            value <<= 8;
+            value = static_cast<T>(value << 8);
         }
 
         if((value & 0xF000000000000000ULL) == 0xF000000000000000ULL) {
             count += 4;
-            value <<= 4;
+            value = static_cast<T>(value << 4);
         }
 
         if((value & 0xC000000000000000ULL) == 0xC000000000000000ULL) {
             count += 2;
-            value <<= 2;
+            value = static_cast<T>(value << 2);
         }
 
         if((value & 0x8000000000000000ULL) == 0x8000000000000000ULL) count += 1;
@@ -983,12 +983,12 @@ namespace wstl {
 
         if((value & 0xFU) == 0xFU) {
             count += 4;
-            value >>= 4;
+            value = static_cast<T>(value >> 4);
         }
 
         if((value & 0x3U) == 0x3U) {
             count += 2;
-            value >>= 2;
+            value = static_cast<T>(value >> 2);
         }
 
         if((value & 0x1U) == 0x1U) count += 1;
@@ -1023,17 +1023,17 @@ namespace wstl {
 
         if((value & 0xFFU) == 0xFFU) {
             count += 8;
-            value >>= 8;
+            value = static_cast<T>(value >> 8);
         }
 
         if((value & 0xFU) == 0xFU) {
             count += 4;
-            value >>= 4;
+            value = static_cast<T>(value >> 4);
         }
 
         if((value & 0x3U) == 0x3U) {
             count += 2;
-            value >>= 2;
+            value = static_cast<T>(value >> 2);
         }
 
         if((value & 0x1U) == 0x1U) count += 1;
@@ -1068,22 +1068,22 @@ namespace wstl {
 
         if((value & 0xFFFFUL) == 0xFFFFUL) {
             count += 16;
-            value >>= 16;
+            value = static_cast<T>(value >> 16);
         }
 
         if((value & 0xFFUL) == 0xFFUL) {
             count += 8;
-            value >>= 8;
+            value = static_cast<T>(value >> 8);
         }
 
         if((value & 0xFUL) == 0xFUL) {
             count += 4;
-            value >>= 4;
+            value = static_cast<T>(value >> 4);
         }
 
         if((value & 0x3UL) == 0x3UL) {
             count += 2;
-            value >>= 2;
+            value = static_cast<T>(value >> 2);
         }
 
         if((value & 0x1UL) == 0x1UL) count += 1;
@@ -1119,27 +1119,27 @@ namespace wstl {
 
         if((value & 0xFFFFFFFFUL) == 0xFFFFFFFFUL) {
             count += 32;
-            value >>= 32;
+            value = static_cast<T>(value >> 32);
         }
 
         if((value & 0xFFFFUL) == 0xFFFFUL) {
             count += 16;
-            value >>= 16;
+            value = static_cast<T>(value >> 16);
         }
 
         if((value & 0xFFUL) == 0xFFUL) {
             count += 8;
-            value >>= 8;
+            value = static_cast<T>(value >> 8);
         }
 
         if((value & 0xFUL) == 0xFUL) {
             count += 4;
-            value >>= 4;
+            value = static_cast<T>(value >> 4);
         }
 
         if((value & 0x3UL) == 0x3UL) {
             count += 2;
-            value >>= 2;
+            value = static_cast<T>(value >> 2);
         }
 
         if((value & 0x1UL) == 0x1UL) count += 1;
@@ -1322,9 +1322,9 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value);
         #else
-        value -= ((value >> 1) & 0x55);
-        value = (value & 0x33) + ((value >> 2) & 0x33);
-        value = (value + (value >> 4)) & 0x0F;
+        value -= static_cast<T>((value >> 1) & 0x55);
+        value = static_cast<T>((value & 0x33) + ((value >> 2) & 0x33));
+        value = static_cast<T>((value + (value >> 4)) & 0x0F);
 
         return static_cast<uint_least8_t>(value);
         #endif
@@ -1345,10 +1345,10 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value);
         #else
-        value -= ((value >> 1) & 0x5555U);
-        value = (value & 0x3333U) + ((value >> 2) & 0x3333U);
-        value = (value + (value >> 4)) & 0x0F0FU;
-        value = (value + (value >> 8)) & 0x00FFU;
+        value -= static_cast<T>((value >> 1) & 0x5555U);
+        value = static_cast<T>((value & 0x3333U) + ((value >> 2) & 0x3333U));
+        value = static_cast<T>((value + (value >> 4)) & 0x0F0FU);
+        value = static_cast<T>((value + (value >> 8)) & 0x00FFU);
 
         return static_cast<uint_least8_t>(value);
         #endif
@@ -1369,9 +1369,9 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt(value);
         #else
-        value -= ((value >> 1) & 0x55555555U);
-        value = (value & 0x33333333U) + ((value >> 2) & 0x33333333U);
-        value = (value + (value >> 4)) & 0x0F0F0F0FU;
+        value -= static_cast<T>((value >> 1) & 0x55555555U);
+        value = static_cast<T>((value & 0x33333333U) + ((value >> 2) & 0x33333333U));
+        value = static_cast<T>((value + (value >> 4)) & 0x0F0F0F0FU);
 
         return static_cast<uint_least8_t>((value * 0x01010101U) >> 24);
         #endif
@@ -1393,9 +1393,9 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt64(value);
         #else
-        value -= (value >> 1) & 0x5555555555555555ULL;
-        value = (value & 0x3333333333333333ULL) + ((value >> 2) & 0x3333333333333333ULL);
-        value = (value + (value >> 4)) & 0x0F0F0F0F0F0F0F0FULL;
+        value -= static_cast<T>((value >> 1) & 0x5555555555555555ULL);
+        value = static_cast<T>((value & 0x3333333333333333ULL) + ((value >> 2) & 0x3333333333333333ULL));
+        value = static_cast<T>((value + (value >> 4)) & 0x0F0F0F0F0F0F0F0FULL);
         value *= 0x0101010101010101ULL;
 
         return static_cast<uint_least8_t>(value >> 56);
@@ -1442,9 +1442,9 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt((unsigned int) value) & 1;
         #else
-        value ^= value >> 4U; // NOLINT(bugprone-signed-bitwise)
+        value = static_cast<T>(value ^ (value >> 4U));
         value &= 0x0FU;
-        return (0x6996U >> value) & 1U;
+        return static_cast<uint_least8_t>((0x6996U >> value) & 1U);
         #endif
     }
 
@@ -1462,10 +1462,10 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) (__popcnt((unsigned int) value) & 1);
         #else
-        value ^= value >> 8U;
-        value ^= value >> 4U;
+        value = static_cast<T>(value ^ (value >> 8U));
+        value = static_cast<T>(value ^ (value >> 4U));
         value &= 0x0FU;
-        return (0x6996U >> value) & 1U;
+        return static_cast<uint_least8_t>((0x6996U >> value) & 1U);
         #endif
     }
 
@@ -1483,11 +1483,11 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt(value) & 1;
         #else
-        value ^= value >> 16U;
-        value ^= value >> 8U;
-        value ^= value >> 4U;
+        value = static_cast<T>(value ^ (value >> 16U));
+        value = static_cast<T>(value ^ (value >> 8U));
+        value = static_cast<T>(value ^ (value >> 4U));
         value &= 0x0FU;
-        return (0x6996U >> value) & 1U;
+        return static_cast<uint_least8_t>((0x6996U >> value) & 1U);
         #endif
     }
 
@@ -1506,12 +1506,12 @@ namespace wstl {
         #elif defined(__WSTL_BIT_USE_BUILTINS__) && defined(__WSTL_MSVC__)
         return (uint_least8_t) __popcnt64(value) & 1;
         #else
-        value ^= value >> 32U;
-        value ^= value >> 16U;
-        value ^= value >> 8U;
-        value ^= value >> 4U;
+        value = static_cast<T>(value ^ (value >> 32U));
+        value = static_cast<T>(value ^ (value >> 16U));
+        value = static_cast<T>(value ^ (value >> 8U));
+        value = static_cast<T>(value ^ (value >> 4U));
         value &= 0x0FU;
-        return (0x69966996UL >> value) & 1U;
+        return static_cast<uint_least8_t>((0x69966996UL >> value) & 1U);
         #endif
     }
     #endif
