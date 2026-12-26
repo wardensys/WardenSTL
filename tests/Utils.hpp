@@ -126,32 +126,32 @@ inline typename C::const_iterator ConstEndImpl(const C& c) {
 
 template<typename T, size_t N>
 inline T* BeginImpl(T (&array)[N]) {
-    return &array[0];
+    return array;
 }
 
 template<typename T, size_t N>
 inline const T* BeginImpl(const T (&array)[N]) {
-    return &array[0];
+    return array;
 }
 
 template<typename T, size_t N>
 inline const T* ConstBeginImpl(const T (&array)[N]) {
-    return &array[0];
+    return array;
 }
 
 template<typename T, size_t N>
 inline T* EndImpl(T (&array)[N]) {
-    return &array[N];
+    return array + N;
 }
 
 template<typename T, size_t N>
 inline const T* EndImpl(const T (&array)[N]) {
-    return &array[N];
+    return array + N;
 }
 
 template<typename T, size_t N>
 inline const T* ConstEndImpl(const T (&array)[N]) {
-    return &array[N];
+    return array + N;
 }
 
 struct NonDefaultConstructible {

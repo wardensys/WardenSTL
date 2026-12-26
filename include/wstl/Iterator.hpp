@@ -1105,7 +1105,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/begin
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline T* Begin(T (&array)[N]) {
-        return &array[0];
+        return array;
     }
 
     /// @brief Returns a const pointer to the beginning of a raw array
@@ -1115,7 +1115,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/begin
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline const T* Begin(const T (&array)[N]) {
-        return &array[0];
+        return array;
     }
 
     /// @brief Returns a const pointer to the beginning of a raw array
@@ -1125,7 +1125,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/begin
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline const T* ConstBegin(const T (&array)[N]) {
-        return &array[0];
+        return array;
     }
 
     /// @brief Returns a pointer to the end of a raw array
@@ -1135,7 +1135,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/end
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline T* End(T (&array)[N]) {
-        return &array[N];
+        return array + N;
     }
 
     /// @brief Returns a const pointer to the end of a raw array
@@ -1145,7 +1145,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/end
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline const T* End(const T (&array)[N]) {
-        return &array[N];
+        return array + N;
     }
 
     /// @brief Returns a const pointer to the end of a raw array
@@ -1155,7 +1155,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/end
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline const T* ConstEnd(const T (&array)[N]) {
-        return &array[N];
+        return array + N;
     }
 
     // Reverse range access functions
@@ -1227,7 +1227,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/rbegin
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline ReverseIterator<T*> ReverseBegin(T (&array)[N]) {
-        return ReverseIterator<T*>(&array[N]);
+        return ReverseIterator<T*>(array + N);
     }
 
     /// @brief Returns a const reverse iterator to the beginning (last element) of a raw array
@@ -1237,7 +1237,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/rbegin
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline ReverseIterator<const T*> ConstReverseBegin(const T (&array)[N]) {
-        return ReverseIterator<const T*>(&array[N]);
+        return ReverseIterator<const T*>(array + N);
     }
 
     /// @brief Returns a reverse iterator to the end (before first element) of a raw array
@@ -1247,7 +1247,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/rend
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline ReverseIterator<T*> ReverseEnd(T (&array)[N]) {
-        return ReverseIterator<T*>(&array[0]);
+        return ReverseIterator<T*>(array);
     }
 
     /// @brief Returns a const reverse iterator to the end (before first element) of a raw array
@@ -1257,7 +1257,7 @@ namespace wstl {
     /// @see https://en.cppreference.com/w/cpp/iterator/rend
     template<typename T, size_t N>
     __WSTL_CONSTEXPR__ inline ReverseIterator<const T*> ConstReverseEnd(const T (&array)[N]) {
-        return ReverseIterator<const T*>(&array[0]);
+        return ReverseIterator<const T*>(array);
     }
 
     // Size

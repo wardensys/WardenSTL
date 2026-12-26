@@ -35,7 +35,7 @@ namespace wstl {
 
             /// @brief Default constructor
             /// @param seed Initial seed value for the hash, defaults to 0
-            __WSTL_CONSTEXPR14__ Murmur3(HashType seed = 0) : m_Seed(seed), m_Block(0), 
+            __WSTL_CONSTEXPR14__ Murmur3(HashType seed = 0) : Base(), m_Seed(seed), m_Block(0), 
                 m_BlockSize(0), m_CharCount(0) {
                     this->m_Hash = m_Seed;
                 }
@@ -45,9 +45,8 @@ namespace wstl {
             /// @param last The end of the range
             /// @param seed Initial seed value for the hash, defaults to 0
             template<typename Iterator>
-            __WSTL_CONSTEXPR14__ Murmur3(Iterator first, Iterator last, HashType seed = 0) : m_Seed(seed), 
-                m_Block(0), m_BlockSize(0), m_CharCount(0) {
-                    WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
+            __WSTL_CONSTEXPR14__ Murmur3(Iterator first, Iterator last, HashType seed = 0) : Base(), 
+                m_Seed(seed), m_Block(0), m_BlockSize(0), m_CharCount(0) {
                     this->m_Hash = m_Seed;
                     this->Append(first, last);
                 }

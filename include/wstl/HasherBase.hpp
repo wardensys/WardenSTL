@@ -77,18 +77,13 @@ namespace wstl {
         HashType m_Hash;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ HasherBase() : m_Hash() {
-            Reset();
-        }
+        __WSTL_CONSTEXPR14__ HasherBase() : m_Hash() {}
 
-        /// @brief Constructor that initializes the hasher with a range of values
-        /// @param first The beginning of the range
-        /// @param last The end of the range
+        /// @brief Constructor for initializing the hasher with a range of values, 
+        /// only has static assert for type checking
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ HasherBase(Iterator first, Iterator last) : m_Hash() {
+        __WSTL_CONSTEXPR14__ HasherBase(Iterator /*first*/, Iterator /*last*/) : m_Hash() {
             WSTL_STATIC_ASSERT(sizeof(typename IteratorTraits<Iterator>::ValueType) == sizeof(ValueType), "Type not supported");
-            Reset();
-            Append(first, last);
         }
     };
 }

@@ -32,13 +32,18 @@ namespace wstl {
         typedef typename Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ Checksum() : Base() {}
+        __WSTL_CONSTEXPR14__ Checksum() : Base() {
+            Reset();
+        }
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ Checksum(Iterator first, Iterator last) : Base(first, last) {}
+        __WSTL_CONSTEXPR14__ Checksum(Iterator first, Iterator last) : Base(first, last) {
+            Reset();
+            this->Append(first, last);
+        }
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -75,13 +80,18 @@ namespace wstl {
         typedef typename Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ BSDChecksum() : Base() {}
+        __WSTL_CONSTEXPR14__ BSDChecksum() : Base() {
+            Reset();
+        }
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ BSDChecksum(Iterator first, Iterator last) : Base(first, last) {}
+        __WSTL_CONSTEXPR14__ BSDChecksum(Iterator first, Iterator last) : Base(first, last) {
+            Reset();
+            this->Append(first, last);
+        }
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -116,13 +126,18 @@ namespace wstl {
         typedef Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ XORChecksum()  {}
+        __WSTL_CONSTEXPR14__ XORChecksum() : Base() {
+            Reset();
+        }
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ XORChecksum(Iterator first, Iterator last) : Base(first, last) {}
+        __WSTL_CONSTEXPR14__ XORChecksum(Iterator first, Iterator last) : Base(first, last) {
+            Reset();
+            this->Append(first, last);
+        }
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -159,13 +174,18 @@ namespace wstl {
         typedef typename Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ XORRotateChecksum() : Base() {}
+        __WSTL_CONSTEXPR14__ XORRotateChecksum() : Base() {
+            Reset();
+        }
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ XORRotateChecksum(Iterator first, Iterator last) : Base(first, last) {}
+        __WSTL_CONSTEXPR14__ XORRotateChecksum(Iterator first, Iterator last) : Base(first, last) {
+            Reset();
+            this->Append(first, last);
+        }
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {
@@ -200,13 +220,18 @@ namespace wstl {
         typedef Base::ValueType ValueType;
 
         /// @brief Default constructor
-        __WSTL_CONSTEXPR14__ ParityChecksum()  {}
+        __WSTL_CONSTEXPR14__ ParityChecksum() : Base() {
+            Reset();
+        }
 
         /// @brief Constructor that initializes the checksum with a range of elements
         /// @param first The beginning of the range
         /// @param last The end of the range
         template<typename Iterator>
-        __WSTL_CONSTEXPR14__ ParityChecksum(Iterator first, Iterator last) : Base(first, last) {}
+        __WSTL_CONSTEXPR14__ ParityChecksum(Iterator first, Iterator last) : Base(first, last) {
+            Reset();
+            this->Append(first, last);
+        }
 
         /// @brief Resets the checksum to its initial state
         __WSTL_CONSTEXPR14__ void Reset() {

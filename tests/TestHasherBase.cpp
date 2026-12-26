@@ -18,10 +18,15 @@ public:
     typedef typename Base::HashType HashType;
     typedef typename Base::ValueType ValueType;
 
-    __WSTL_CONSTEXPR14__ TestHasher() {}
+    __WSTL_CONSTEXPR14__ TestHasher() : Base() {
+        Reset();
+    }
 
     template<typename Iterator>
-    __WSTL_CONSTEXPR14__ TestHasher(Iterator first, Iterator last) : Base(first, last) {}
+    __WSTL_CONSTEXPR14__ TestHasher(Iterator first, Iterator last) : Base(first, last) {
+        Reset();
+        this->Append(first, last);
+    }
 
     __WSTL_CONSTEXPR14__ void Reset() {
         this->m_Hash = 0;

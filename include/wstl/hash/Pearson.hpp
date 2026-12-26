@@ -25,13 +25,18 @@ namespace wstl {
             typedef Base::ValueType ValueType;
 
             /// @brief Default constructor
-            __WSTL_CONSTEXPR14__ Pearson()  {}
+            __WSTL_CONSTEXPR14__ Pearson() : Base() {
+                Reset();
+            }
 
             /// @brief Constructor that initializes the hasher with a range of values
             /// @param first The beginning of the range
             /// @param last The end of the range
             template<typename Iterator>
-            __WSTL_CONSTEXPR14__ Pearson(Iterator first, Iterator last) : Base(first, last) {}
+            __WSTL_CONSTEXPR14__ Pearson(Iterator first, Iterator last) : Base(first, last) {
+                Reset();
+                this->Append(first, last);
+            }
 
             /// @brief Resets the hasher to its initial state
             __WSTL_CONSTEXPR14__ void Reset() {

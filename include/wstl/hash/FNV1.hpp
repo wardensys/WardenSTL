@@ -57,13 +57,18 @@ namespace wstl {
             #endif
 
             /// @brief Default constructor
-            __WSTL_CONSTEXPR14__ FNV1() : Base() {}
+            __WSTL_CONSTEXPR14__ FNV1() : Base() {
+                Reset();
+            }
 
             /// @brief Constructor that initializes the hasher with a range of values
             /// @param first The beginning of the range
             /// @param last The end of the range
             template<typename Iterator>
-            __WSTL_CONSTEXPR14__ FNV1(Iterator first, Iterator last) : Base(first, last) {}
+            __WSTL_CONSTEXPR14__ FNV1(Iterator first, Iterator last) : Base(first, last) {
+                Reset();
+                this->Append(first, last);
+            }
 
             /// @brief Resets the hasher to its initial state
             __WSTL_CONSTEXPR14__ void Reset() {
@@ -122,13 +127,18 @@ namespace wstl {
             #endif
 
             /// @brief Default constructor
-            __WSTL_CONSTEXPR14__ FNV1a() : Base() {}
+            __WSTL_CONSTEXPR14__ FNV1a() : Base() {
+                Reset();
+            }
 
             /// @brief Constructor that initializes the hasher with a range of values
             /// @param first The beginning of the range
             /// @param last The end of the range
             template<typename Iterator>
-            __WSTL_CONSTEXPR14__ FNV1a(Iterator first, Iterator last) : Base(first, last) {}
+            __WSTL_CONSTEXPR14__ FNV1a(Iterator first, Iterator last) : Base(first, last) {
+                Reset();
+                this->Append(first, last);
+            }
             
             /// @brief Resets the hasher to its initial state
             __WSTL_CONSTEXPR14__ void Reset() {
