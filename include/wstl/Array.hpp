@@ -10,9 +10,9 @@
 #define __WSTL_ARRAY_HPP__
 
 #include "private/Platform.hpp"
-#include "private/Error.hpp"
 #include "Algorithm.hpp"
 #include "StandardExceptions.hpp"
+#include "ErrorHandler.hpp"
 #include <stddef.h>
 
 

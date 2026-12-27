@@ -11,7 +11,7 @@
 #include "PlacementNew.hpp"
 #include "StandardExceptions.hpp"
 #include "NullPointer.hpp"
-#include "private/Error.hpp"
+#include "ErrorHandler.hpp"
 #include "private/Swap.hpp"
 #include "Bitset.hpp"
 #include <stddef.h>

@@ -6,6 +6,7 @@
 #include <doctest.h>
 #include <wstl/ErrorHandler.hpp>
 #include <wstl/StandardExceptions.hpp>
+#include <wstl/Functional.hpp>
 
 
 namespace {

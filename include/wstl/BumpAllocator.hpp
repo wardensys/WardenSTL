@@ -8,7 +8,7 @@
 
 #include "Allocator.hpp"
 #include "NullPointer.hpp"
-#include "private/Error.hpp" 
+#include "ErrorHandler.hpp" 
 #include <stdint.h>
 
 

@@ -9,8 +9,6 @@
 #include "../private/Platform.hpp"
 #include "../private/ns/hash.hpp"
 #include "../HasherBase.hpp"
-#include "../private/Error.hpp"
-#include "../StandardExceptions.hpp"
 #include <stdint.h>
 
 
