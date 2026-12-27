@@ -11,8 +11,16 @@ AddOption(
     "--compiler",
     dest="compiler",
     type="string",
-    default=None,
+    default="default",
     help="Compiler name to use: g++, clang++, cl, icpx (default is what SCons determines)"
+)
+
+AddOption(
+    "--architecture",
+    dest="architecture",
+    type="string",
+    default="native",
+    help="Architecture to use: amd64, armhf, i386, ppc64le, riscv64, s390x (default is native). Only supported by clang++ and g++"
 )
 
 AddOption(
@@ -32,16 +40,54 @@ AddOption(
 )
 
 AddOption(
-    '--sanitize-type',
-    dest='sanitize_type',
+    '--sanitizer-type',
+    dest='sanitizer_type',
     type='string',
     default='none',
-    help='Type of sanitizer to use, on gcc/clang paired with USan (address - gcc/clang/msvc; thread - gcc/clang, memory - clang)'
+    help='Type of sanitizer to use, on gcc/clang paired with USan '
+    '(address - gcc/clang/msvc; thread - gcc/clang), doesn\'t work on non-native architecture'
+)
+
+AddOption(
+    '--sanitizer-error',
+    dest='sanitizer_error',
+    action='store_true',
+    default=False,
+    help='Whether sanitizer errors are treated as fatal, paired with --sanitizer-type option'
 )
 
 compiler = GetOption('compiler')
 cppstd = GetOption('cppstd')
-sanitizeType = GetOption('sanitize_type')
+sanitizerType = GetOption('sanitizer_type')
+sanitizerError = GetOption('sanitizer_error')
+architecture = GetOption('architecture')
+
+ARCHITECTURES = {
+    'armhf': {
+        'triple': 'arm-linux-gnueabihf',
+        'qemu': 'qemu-arm'
+    },
+    'amd64': {
+        'triple': 'x86_64-linux-gnu',
+        'qemu': 'qemu-x86_64'
+    },
+    'i386': {
+        'triple': 'i686-linux-gnu',
+        'qemu': 'qemu-i386'
+    },
+    'ppc64le': {
+        'triple': 'powerpc64le-linux-gnu',
+        'qemu': 'qemu-ppc64le'
+    },
+    'riscv64': {
+        'triple': 'riscv64-linux-gnu',
+        'qemu': 'qemu-riscv64'
+    },
+    's390x': {
+        'triple': 's390x-linux-gnu',
+        'qemu': 'qemu-s390x'
+    }
+}
 
 GNU_COMPILER_FLAGS = [
     f'-std=c++{cppstd}', 
@@ -82,26 +128,47 @@ env = Environment(
     COMPILATIONDB_USE_ABSPATH = True
 )
 
-if compiler is not None: 
+if compiler != 'default':
     env['CXX'] = compiler
 
-if sanitizeType != 'none':
-    if env['CXX'] == 'cl' and sanitizeType == 'address':
+compilerFamily = env['CXX']
+
+# Sanitizer flags
+if sanitizerType != 'none':
+    if architecture != 'native': raise Exception('Sanitizers are not supported on non-native architecture')
+    if compilerFamily == 'cl' and sanitizerType == 'address':
         env.Append(CXXFLAGS = ['/fsanitize=address', '/Zi'])
-    elif env['CXX'] == 'clang++':
-        if sanitizeType == 'memory': env.Append('-fsanitize-memory-track-origins=2')
+
+    if sanitizerType == 'address' or sanitizerType == 'thread':
+        if compilerFamily == 'clang++' or compilerFamily == 'g++':
+            if sanitizerError: env.Append(CXXFLAGS = '-fno-sanitize-recover=all')
+
+            env.Append(
+                CXXFLAGS = f'-fsanitize=undefined,{sanitizerType}',
+                LINKFLAGS = f'-fsanitize=undefined,{sanitizerType}'
+            )
+        else: raise Exception('Unsupported compiler for sanitizer')
+
+    else: raise Exception('Unsupported sanitizer type')
+
+# Architecture compilers & flags
+if architecture != 'native':
+    if compilerFamily == 'g++':
+        env['CXX'] = ARCHITECTURES[architecture]['triple'] + '-g++'
+    elif compilerFamily == 'clang++':
+        CLANG_ARCH_FLAGS = [
+            f'--target={ARCHITECTURES[architecture]['triple']}',
+            '--gcc-toolchain=/usr'
+        ]
+
         env.Append(
-            CXXFLAGS = [f'-fsanitize=undefined,{sanitizeType}', '-fno-sanitize-recover=undefined'],
-            LINKFLAGS = f'-fsanitize=undefined,{sanitizeType}'
+            CXXFLAGS = CLANG_ARCH_FLAGS, 
+            LINKFLAGS = [*CLANG_ARCH_FLAGS, '-fuse-ld=lld']
         )
-    elif env['CXX'] == 'g++':
-        env.Append(
-            CXXFLAGS = [f'-fsanitize=undefined,{sanitizeType}', '-fno-sanitize-recover=undefined'],
-            LINKFLAGS = f'-fsanitize=undefined,{sanitizeType}'
-        )
-    
+    else: raise Exception('Unsupported compiler, fallback to native architecture')
+
 env.Append(
-    CXXFLAGS = COMPILER_FLAGS[env['CXX']],
+    CXXFLAGS = COMPILER_FLAGS[compilerFamily],
     CPPDEFINES = [
         'DOCTEST_CONFIG_SUPER_FAST_ASSERTS',
         '__WSTL_NO_INITIALIZERLIST__',
@@ -123,7 +190,8 @@ env.Append(
 if cppstd == '98':
     env.Append(CPPDEFINES = 'DOCTEST_CONFIG_NO_POSIX_SIGNALS')
 
-print(f"\nUsing {compiler if compiler is not None else 'default'} compiler, '{sanitizeType}' sanitizer.")
+print(f"\nUsing {compiler} compiler ({env['CXX']}), '{sanitizerType}' sanitizer.")
+print(f"Compiling for '{architecture}' architecture.")
 print(f"Using C++{cppstd} standard.")
 print(f"\nCompiler info:\n{env.backtick(f'{env["CXX"]} {'' if env["CXX"] == 'cl' else '--version'}')}")
 
@@ -163,18 +231,26 @@ env.AlwaysBuild(env.Alias(
 
 # Unit tests
 
-env.VariantDir('build/tests', 'tests', duplicate=0)
+if architecture == 'native':
+    qemuString = ''
+else:
+    qemuString = f'{ARCHITECTURES[architecture]['qemu']} -L /usr/{ARCHITECTURES[architecture]['triple']} '
 
-tests = env.Program('build/tests/test', env.Glob('build/tests/*.cpp'))
+variantDir = f'build/tests/{architecture}-{compilerFamily}'
+
+env.VariantDir(variantDir, 'tests', duplicate=0)
+
+tests = env.Program(variantDir + '/test', env.Glob(variantDir + '/*.cpp'))
 
 env.AlwaysBuild(env.Alias('test', tests))
 
 env.AlwaysBuild(env.Alias(
     'run_test', 
     tests,
-    env.Action(lambda target, source, env: env.Execute(str(source[0])), cmdstr="Running tests..."))
+    env.Action(lambda target, source, env: env.Execute(qemuString + str(source[0])), cmdstr="Running tests..."))
 )
 
+env.Clean(tests, 'build/tests')
 env.Depends(tests, cdb)
 
 # Syntax checks
@@ -185,7 +261,7 @@ if 'syntax_check' in COMMAND_LINE_TARGETS or 'cdb' in COMMAND_LINE_TARGETS:
         CXXCOM = '$CXX $CXXFLAGS $CCFLAGS $_CCCOMCOM $SOURCES'
     )
 
-    syntaxEnv.Append(CXXFLAGS = SYNTAX_CHECKS_FLAG[syntaxEnv['CXX']])
+    syntaxEnv.Append(CXXFLAGS = SYNTAX_CHECKS_FLAG[compilerFamily])
     
     testSource = syntaxEnv.Glob('tests/*.cpp')
     syntaxSource = syntaxEnv.Glob('tests/syntax_checks/*.t.cpp')

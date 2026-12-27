@@ -1,15 +1,15 @@
 FROM mcr.microsoft.com/devcontainers/cpp:trixie
 
-# ENV DEBIAN_FRONTEND=noninteractive
-
-# [Optional] Uncomment this section to install additional vcpkg ports.
-# RUN su vscode -c "${VCPKG_ROOT}/vcpkg install <your-port-name-here>"
-
-# [Optional] Uncomment this section to install additional packages.
-# RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-#     && apt-get -y install --no-install-recommends <your-package-list-here>
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Install packages
 RUN apt-get update && apt-get install -y --no-install-recommends \ 
-    doxygen python3-venv \
+    build-essential ca-certificates wget curl git doxygen python3 python3-venv \ 
+    qemu-user qemu-user-binfmt lld clang clang-tidy \ 
+    gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \ 
+    gcc-i686-linux-gnu g++-i686-linux-gnu \ 
+    gcc-x86-64-linux-gnu g++-x86-64-linux-gnu \ 
+    gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu \ 
+    gcc-riscv64-linux-gnu g++-riscv64-linux-gnu \ 
+    gcc-s390x-linux-gnu g++-s390x-linux-gnu \ 
     && rm -rf /var/lib/apt/lists/*

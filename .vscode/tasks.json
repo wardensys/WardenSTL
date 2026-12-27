@@ -12,8 +12,22 @@
             "id": "sanitizeType",
             "type":"pickString",
             "description": "Select sanitize type to use",
-            "options": ["none", "address", "thread", "memory"],
+            "options": ["none", "address", "thread"],
             "default": "none"
+        },
+        {
+            "id": "compiler",
+            "type": "pickString",
+            "description": "Select compiler to use",
+            "options": ["default", "g++", "clang++", "cl", "icpx"],
+            "default": "default"
+        },
+        {
+            "id": "architecture",
+            "type": "pickString",
+            "description": "Select architecture to use",
+            "options": ["native", "amd64", "armhf", "i386", "s390x", "ppc64le", "riscv64"],
+            "default": "native"
         }
     ],
     "tasks": [
@@ -36,11 +50,13 @@
             "command": "scons",
             "args": [
                 "cdb",
-                "--cppstd=${input:cppStandard}"
+                "--cppstd=${input:cppStandard}",
+                "--compiler=${input:compiler}",
+                "--architecture=${input:architecture}"
             ],
             "problemMatcher": [],
             "presentation": {
-                "reveal": "never",
+                "reveal": "silent",
                 "focus": false,
                 "revealProblems": "onProblem",
                 "close": true
@@ -82,7 +98,9 @@
             "type": "shell",
             "command": "scons",
             "args": [
-                "--cppstd=${input:cppStandard}"
+                "--cppstd=${input:cppStandard}",
+                "--compiler=${input:compiler}",
+                "--architecture=${input:architecture}"
             ],
             "group": {
                 "isDefault": true,
@@ -104,7 +122,9 @@
             "command": "scons",
             "args": [
                 "syntax_check",
-                "--cppstd=${input:cppStandard}"
+                "--cppstd=${input:cppStandard}",
+                "--compiler=${input:compiler}",
+                "--architecture=${input:architecture}"
             ],
             "group": "test",
             "presentation": {
@@ -124,7 +144,9 @@
             "args": [
                 "run_test",
                 "--cppstd=${input:cppStandard}",
-                "--sanitize-type=${input:sanitizeType}"
+                "--compiler=${input:compiler}",
+                "--architecture=${input:architecture}",
+                "--sanitizer-type=${input:sanitizeType}"
             ],
             "group": "test",
             "problemMatcher": "$gcc",
