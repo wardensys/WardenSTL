@@ -44,8 +44,13 @@ TEST_SUITE("Bit") {
 
         s2 = wstl::BitCast<BitStructTo>(s1);
 
+        #if __WSTL_NATIVE_ENDIAN__ == __WSTL_LITTLE_ENDIAN__
         CHECK_EQ(s2.A, 0x5678);
         CHECK_EQ(s2.B, 0x1234);
+        #else
+        CHECK_EQ(s2.A, 0x1234);
+        CHECK_EQ(s2.B, 0x5678);
+        #endif
     }
 
     TEST_CASE("ByteSwap") {

@@ -342,8 +342,8 @@ TEST_SUITE("Iterator") {
     }
 
     TEST_CASE("ReverseIterator subscript operator") {
-        wstl::ReverseIterator<int*> it1(dataA + 2);
-        std::reverse_iterator<int*> it2(dataA + 2);
+        wstl::ReverseIterator<int*> it1(dataA + 3);
+        std::reverse_iterator<int*> it2(dataA + 3);
 
         CHECK_EQ(it1[2], it2[2]);
     }

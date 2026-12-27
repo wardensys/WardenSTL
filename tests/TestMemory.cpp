@@ -653,27 +653,6 @@ TEST_SUITE("Memory") {
         CHECK_EQ(up3->Value, 69);
     }
 
-    TEST_CASE("UniquePointer subscript operator") {
-        int* p1 = new int[3];
-        p1[2] = 111;
-
-        wstl::UniquePointer<int> up1(p1);
-        CHECK_EQ(up1[2], 111);
-
-        int* p2 = new int[3];
-        p2[2] = 1001;
-
-        wstl::UniquePointer<int, CustomDeleter<int> > up2(p2);
-        CHECK_EQ(up2[2], 1001);
-
-        int* p3 = new int[4];
-        p3[3] = 67;
-
-        CustomDeleterCopyable<int> deleter('3');
-        wstl::UniquePointer<int, CustomDeleterCopyable<int>&> up3(p3, deleter);
-        CHECK_EQ(up3[3], 67);
-    }
-
     TEST_CASE("UniquePointer comparison operators") {
         int* p1 = (int*) 1;
         int* p2 = (int*) 2;
@@ -831,7 +810,7 @@ TEST_SUITE("Memory") {
 
     TEST_CASE("UniquePointer array pointer and deleter constructor") {
         // Temporary deleter
-        wstl::UniquePointer<int[], CustomDeleterCopyable<int> > up1(new int[4], CustomDeleterCopyable<int>('c'));
+        wstl::UniquePointer<int[], CustomDeleterCopyable<int[]> > up1(new int[4], CustomDeleterCopyable<int[]>('c'));
         CustomIota(up1.Get(), up1.Get() + 4, 0);
 
         CHECK(up1.Get() != wstl::NullPointer);
@@ -845,7 +824,7 @@ TEST_SUITE("Memory") {
 
         // Moved deleter
         CustomDeleter<int[]> deleter1('e');
-        wstl::UniquePointer<int, CustomDeleter<int[]> > up2(new int[4], __WSTL_MOVE__(deleter1));
+        wstl::UniquePointer<int[], CustomDeleter<int[]> > up2(new int[4], __WSTL_MOVE__(deleter1));
         CustomIota(up2.Get(), up2.Get() + 4, 4);
 
         CHECK(up2.Get() != wstl::NullPointer);
@@ -859,8 +838,8 @@ TEST_SUITE("Memory") {
         CHECK_EQ(up2[3], 7);
 
         // Copied deleter
-        CustomDeleterCopyable<int> deleter2('f');
-        wstl::UniquePointer<int, CustomDeleterCopyable<int> > up3(new int[4], deleter2);
+        CustomDeleterCopyable<int[]> deleter2('f');
+        wstl::UniquePointer<int[], CustomDeleterCopyable<int[]> > up3(new int[4], deleter2);
         CustomIota(up3.Get(), up3.Get() + 4, 8);
 
         CHECK(up3.Get() != wstl::NullPointer);
@@ -878,7 +857,7 @@ TEST_SUITE("Memory") {
         CHECK_EQ(deleter2.ID, 'f'); // ID hasn't changed because it's up3 holds its own copy
 
         // Reference deleter
-        wstl::UniquePointer<int[], CustomDeleterCopyable<int>&> up4(new int[4], deleter2);
+        wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> up4(new int[4], deleter2);
         CustomIota(up4.Get(), up4.Get() + 4, 12);
 
         CHECK(up4.Get() != wstl::NullPointer);
@@ -1096,7 +1075,7 @@ TEST_SUITE("Memory") {
         CHECK_EQ(up2.GetDeleter().DeletedCount, 1);
 
         CustomDeleter<int[]> deleter;
-        wstl::UniquePointer<int, CustomDeleter<int[]>&> up3(new int[4], deleter);
+        wstl::UniquePointer<int[], CustomDeleter<int[]>&> up3(new int[4], deleter);
         CustomIota(up3.Get(), up3.Get() + 4, 0);
 
         int* p3 = new int[4];
@@ -1245,48 +1224,6 @@ TEST_SUITE("Memory") {
         CHECK(!(bool) up3);
     }
 
-    TEST_CASE("UniquePointer array dereference operator") {
-        wstl::UniquePointer<int[]> up1(new int[2]);
-        up1[0] = 1;
-        CHECK_EQ(*up1, 1);
-
-        wstl::UniquePointer<int[], CustomDeleter<int[]> > up2(new int[2]);
-        up2[0] = 2;
-        CHECK_EQ(*up2, 2);
-
-        CustomDeleterCopyable<int[]> deleter('3');
-        wstl::UniquePointer<int, CustomDeleterCopyable<int[]>&> up3(new int[2], deleter);
-        up3[0] = 3;
-        CHECK_EQ(*up3, 3);
-    }
-
-    TEST_CASE("UniquePointer array arrow operator") {
-        NonTrivialData* p1 = new NonTrivialData[2];
-        p1->A = 67;
-        p1->B = 68;
-
-        wstl::UniquePointer<NonTrivialData[]> up1(p1);
-        CHECK_EQ(up1->A, 67);
-        CHECK_EQ(up1->B, 68);
-
-        NonTrivialData* p2 = new NonTrivialData[2];
-        p2->A = 69;
-        p2->B = 70;
-
-        wstl::UniquePointer<NonTrivialData[], CustomDeleter<NonTrivialData[]> > up2(p2);
-        CHECK_EQ(up2->A, 69);
-        CHECK_EQ(up2->B, 70);
-
-        NonTrivialData* p3 = new NonTrivialData[2];
-        p3->A = 71;
-        p3->B = 72;
-
-        CustomDeleterCopyable<NonTrivialData[]> deleter('3');
-        wstl::UniquePointer<NonTrivialData[], CustomDeleterCopyable<NonTrivialData[]>&> up3(p3, deleter);
-        CHECK_EQ(up3->A, 71);
-        CHECK_EQ(up3->B, 72);
-    }
-
     TEST_CASE("UniquePointer array subscript operator") {
         int* p1 = new int[4];
         p1[0] = 10;
@@ -1353,14 +1290,14 @@ TEST_SUITE("Memory") {
 
         // Array, custom deleter
         int* p5 = new int[2];
-        wstl::UniquePointer<int[], CustomDeleter<int> > up5(p5);
-        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int[], CustomDeleter<int> > >()(up5)), size_t(p5));
+        wstl::UniquePointer<int[], CustomDeleter<int[]> > up5(p5);
+        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int[], CustomDeleter<int[]> > >()(up5)), size_t(p5));
 
         // Array, custom deleter reference
         int* p6 = new int[2];
-        CustomDeleterCopyable<int> deleter2('3');
-        wstl::UniquePointer<int[], CustomDeleterCopyable<int>&> up6(p6, deleter2);
-        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int[], CustomDeleterCopyable<int>&> >()(up6)), size_t(p6));
+        CustomDeleterCopyable<int[]> deleter2('3');
+        wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> up6(p6, deleter2);
+        CHECK_EQ((wstl::Hash<wstl::UniquePointer<int[], CustomDeleterCopyable<int[]>&> >()(up6)), size_t(p6));
     }
 
     #ifdef __WSTL_CXX11__
@@ -1548,6 +1485,8 @@ TEST_SUITE("Memory") {
         CHECK_EQ(memory2[1].Value, 2U);
         CHECK_EQ(memory2[2].Value, 3U);
         CHECK_EQ(memory2[3].Value, 4U);
+
+        delete[] memory2;
         #endif
     }
 
@@ -1585,6 +1524,8 @@ TEST_SUITE("Memory") {
         CHECK_EQ(memory2[1].Value, 2U);
         CHECK_EQ(memory2[2].Value, 3U);
         CHECK_EQ(memory2[3].Value, 4U);
+
+        delete[] memory2;
         #endif
     }
 
@@ -1614,6 +1555,8 @@ TEST_SUITE("Memory") {
 
         int* result1 = wstl::UninitializedDefaultConstructInRange(memory1, 4);
         CHECK_EQ(result1, memory1 + 4);
+
+        delete[] memory1;
 
         // Non-trivial type
         NonTrivialData* memory2 = new NonTrivialData[4];
@@ -1823,7 +1766,7 @@ TEST_SUITE("Memory") {
 
         CHECK_EQ(BufferType::Alignment, alignment);
         CHECK_EQ(alignment, expected);
-
+        
         CHECK_EQ(BufferType::ObjectSize, sizeof(uint32_t));
         CHECK_EQ(BufferType::StaticSize, 3);
 
@@ -1833,19 +1776,8 @@ TEST_SUITE("Memory") {
         buffer[1] = 1U;
         buffer[2] = 2U;
 
-        // Pointer conversion
-        uint32_t* ptr = buffer;
-        const uint32_t* cptr = refbuffer;
-
-        CHECK_EQ(*ptr, 0);
-        CHECK_EQ(*cptr, 0);
-
-        // Reference conversion
-        uint32_t& ref = buffer;
-        const uint32_t& cref = refbuffer;
-
-        CHECK_EQ(ref, 0);
-        CHECK_EQ(cref, 0);
+        uint32_t* ptr = buffer.Data();
+        const uint32_t* cptr = refbuffer.Data();
 
         // Data
         CHECK_EQ(*buffer.Data(), 0);

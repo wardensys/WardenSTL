@@ -2547,7 +2547,7 @@ TEST_SUITE("Functional") {
         auto voidFunction = wstl::BitwiseNot<void>();
         CHECK(wstl::HasIsTransparent<wstl::BitwiseNot<void>>::Value);
 
-        CHECK_EQ(voidFunction((char) 67), (char) ~67);
+        CHECK_EQ(voidFunction((char) 67), (int) ~67);
         #endif
 
         // compile-time version

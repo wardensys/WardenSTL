@@ -72,12 +72,27 @@ TEST_SUITE("Hash") {
     #ifndef __WSTL_NO_64BIT_TYPES__
     TEST_CASE("Hash 8-byte trivial types") {
         // long long
-        size_t result = wstl::Hash<long long>()(0x7C007C0012345678);
-        CHECK_EQ(result, 0x7C007C0012345678);
+        long long value1 = 0x7C007C0012345678;
+        size_t result1 = wstl::Hash<long long>()(value1);
 
         // unsigned long long
-        result = wstl::Hash<unsigned long long>()(0x7C007C0012345678U);
-        CHECK_EQ(result, 0x7C007C0012345678U);
+        unsigned long long value2 = 0x7C007C0012345678U;
+        size_t result2 = wstl::Hash<unsigned long long>()(value2);
+
+        if __WSTL_IF_CONSTEXPR__(sizeof(size_t) == sizeof(long long)) {
+            CHECK_EQ(result1, 0x7C007C0012345678);
+            CHECK_EQ(result2, 0x7C007C0012345678U);
+        }
+        else {
+            wstl::hash::FNV1a_32 hasher1(reinterpret_cast<uint8_t*>(&value1), 
+                reinterpret_cast<uint8_t*>(&value1) + sizeof(long long));
+
+            wstl::hash::FNV1a_32 hasher2(reinterpret_cast<uint8_t*>(&value2), 
+                reinterpret_cast<uint8_t*>(&value2) + sizeof(unsigned long long));
+
+            CHECK_EQ((uint32_t) result1, hasher1.Value());
+            CHECK_EQ((uint32_t) result1, hasher2.Value());
+        }
     }
     #endif
 
@@ -85,18 +100,22 @@ TEST_SUITE("Hash") {
         float value = 1.2345F;
         size_t result = wstl::Hash<float>()(value);
     
-        // float is typically 4 bytes, so no check is needed
-        #ifndef __WSTL_NO_64BIT_TYPES__
-        wstl::hash::FNV1a_64 hasher(reinterpret_cast<uint8_t*>(&value), 
-            reinterpret_cast<uint8_t*>(&value) + sizeof(float));
+        if __WSTL_IF_CONSTEXPR__(sizeof(size_t) == sizeof(float)) {
+            CHECK_EQ(result, 0x3F9E0419);
+        }
+        else {
+            #ifndef __WSTL_NO_64BIT_TYPES__
+            wstl::hash::FNV1a_64 hasher(reinterpret_cast<uint8_t*>(&value), 
+                reinterpret_cast<uint8_t*>(&value) + sizeof(float));
 
-        CHECK_EQ((uint64_t) result, hasher.Value());
-        #else
-        wstl::hash::FNV1a_32 hasher(reinterpret_cast<uint8_t*>(&value), 
-            reinterpret_cast<uint8_t*>(&value) + sizeof(float));
+            CHECK_EQ((uint64_t) result, hasher.Value());
+            #else
+            wstl::hash::FNV1a_32 hasher(reinterpret_cast<uint8_t*>(&value), 
+                reinterpret_cast<uint8_t*>(&value) + sizeof(float));
 
-        CHECK_EQ((uint32_t) result, hasher.Value());
-        #endif
+            CHECK_EQ((uint32_t) result, hasher.Value());
+            #endif
+        }
     }
 
     TEST_CASE("Hash double") {
@@ -105,12 +124,7 @@ TEST_SUITE("Hash") {
 
         // double is typically 8 bytes
         if __WSTL_IF_CONSTEXPR__(sizeof(size_t) == sizeof(double)) {
-            if __WSTL_IF_CONSTEXPR__(wstl::Endian::NATIVE == wstl::Endian::LITTLE) {
-                CHECK_EQ(result, 0x3FF3C083126E978D);
-            }
-            else {
-                CHECK_EQ(result, 0x8D976E1283C0F33F);
-            }
+            CHECK_EQ(result, 0x3FF3C083126E978D);
         }
         else {
             wstl::hash::FNV1a_32 hasher(reinterpret_cast<uint8_t*>(&value), 

@@ -398,12 +398,6 @@ namespace wstl {
             return Get();
         }
 
-        /// @brief Subscript operator, accesses any element starting from the pointer
-        /// @param index The index to access
-        __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ ReferenceType operator[](size_t index) const {
-            return m_Pointer[index];
-        }
-
     private:
         PointerType m_Pointer;
         Deleter m_Deleter;
@@ -552,12 +546,6 @@ namespace wstl {
         /// @return A pointer to the object pointed to by the pointer
         __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ PointerType operator->() const __WSTL_NOEXCEPT__ {
             return Get();
-        }
-
-        /// @brief Subscript operator, accesses any element starting from the pointer
-        /// @param index The index to access
-        __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ ReferenceType operator[](size_t index) const {
-            return m_Pointer[index];
         }
 
     private:
@@ -732,18 +720,6 @@ namespace wstl {
         }
         #endif
 
-        /// @brief Dereference operator, accesses the first element of the array
-        /// @return The object pointed to by the pointer
-        __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ ReferenceType operator*() const __WSTL_NOEXCEPT__ {
-            return *m_Pointer;
-        }
-
-        /// @brief Arrow operator, accesses the first element of the array
-        /// @return The object pointed to by the pointer
-        __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ PointerType operator->() const __WSTL_NOEXCEPT__ {
-            return m_Pointer;
-        }
-
         /// @brief Subscript operator
         /// @param index The index to access
         __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ ReferenceType operator[](size_t index) const {
@@ -895,18 +871,6 @@ namespace wstl {
             return m_Pointer ? m_Pointer : __WSTL_NULLPTR__;
         }
         #endif
-
-        /// @brief Dereference operator, accesses the first element of the array
-        /// @return The object pointed to by the pointer
-        __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ ReferenceType operator*() const __WSTL_NOEXCEPT__ {
-            return *m_Pointer;
-        }
-
-        /// @brief Arrow operator, accesses the first element of the array
-        /// @return The object pointed to by the pointer
-        __WSTL_NODISCARD__ __WSTL_CONSTEXPR__ PointerType operator->() const __WSTL_NOEXCEPT__ {
-            return m_Pointer;
-        }
 
         /// @brief Subscript operator
         /// @param index The index to access
@@ -1549,30 +1513,6 @@ namespace wstl {
         /// @return A const reference to the element at the specified index
         ConstReferenceType operator[](size_t index) const {
             return Data()[index];
-        }
-
-        /// @brief Conversion operator to reference type
-        /// @return A reference to the first object in the buffer
-        operator ReferenceType() {
-            return m_Buffer.template GetReference<T>();
-        }
-
-        /// @brief Conversion operator to const reference type
-        /// @return A const reference to the first object in the buffer
-        operator ConstReferenceType() const {
-            return m_Buffer.template GetReference<const T>();
-        }
-        
-        /// @brief Conversion operator to pointer type
-        /// @return A pointer to the first object in the buffer
-        operator PointerType() {
-            return m_Buffer.template GetPointer<T>();
-        }
-
-        /// @brief Conversion operator to const pointer type
-        /// @return A const pointer to the first object in the buffer
-        operator ConstPointerType() const {
-            return m_Buffer.template GetPointer<const T>();
         }
 
         /// @brief Returns a pointer to the underlying data
