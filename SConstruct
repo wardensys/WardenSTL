@@ -136,20 +136,21 @@ compilerFamily = env['CXX']
 # Sanitizer flags
 if sanitizerType != 'none':
     if architecture != 'native': raise Exception('Sanitizers are not supported on non-native architecture')
-    if compilerFamily == 'cl' and sanitizerType == 'address':
-        env.Append(CXXFLAGS = ['/fsanitize=address', '/Zi'])
 
-    if sanitizerType == 'address' or sanitizerType == 'thread':
-        if compilerFamily == 'clang++' or compilerFamily == 'g++':
+    if compilerFamily == 'cl':
+        if sanitizerType == 'address':
+            env.Append(CXXFLAGS = ['/fsanitize=address', '/Zi'])
+        else: raise Exception('Unsupported sanitizer type')
+    elif compilerFamily == 'clang++' or compilerFamily == 'g++':
+        if sanitizerType == 'address' or sanitizerType == 'thread':
             if sanitizerError: env.Append(CXXFLAGS = '-fno-sanitize-recover=all')
 
             env.Append(
                 CXXFLAGS = f'-fsanitize=undefined,{sanitizerType}',
                 LINKFLAGS = f'-fsanitize=undefined,{sanitizerType}'
             )
-        else: raise Exception('Unsupported compiler for sanitizer')
-
-    else: raise Exception('Unsupported sanitizer type')
+        else: raise Exception('Unsupported sanitizer type')
+    else: raise Exception('Unsupported compiler for sanitizer') 
 
 # Architecture compilers & flags
 if architecture != 'native':

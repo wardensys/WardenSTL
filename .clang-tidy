@@ -26,7 +26,8 @@ Checks: >
     -readability-redundant-inline-specifier,
     -readability-redundant-declaration,
     -readability-redundant-typename,
-    -readability-use-concise-preprocessor-directives
+    -readability-use-concise-preprocessor-directives,
+    -readability-redundant-member-init
 
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'include/wstl/.*'
