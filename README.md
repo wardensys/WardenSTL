@@ -56,7 +56,7 @@ For Windows:
 ./scripts/setup.ps1
 ```
 
-If you're using VSCode, select `.venv` as the Python interpreter. New integrated terminals will automatically activate the environment. Or you can run the `Setup Development Environment` task instead.
+If you're using VS Code, select `.venv` as the Python interpreter. New integrated terminals will automatically activate the environment. Or you can run the `Setup Development Environment` task instead.
 
 > [!NOTE]
 > Setting up the development environment on your local machine
@@ -68,7 +68,7 @@ If you're using VSCode, select `.venv` as the Python interpreter. New integrated
 
 Everything is done using `SCons` build system. Helpful information about options can be revealed by `scons --help`.
 
-If you're using VSCode, preconfigured tasks are available for use.
+If you're using VS Code, preconfigured tasks are available for use.
 
 ### Syntax checks, unit tests & sanitizers
 
