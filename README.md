@@ -26,7 +26,7 @@ The project aims to maintain compatibility with C++98/03 while backporting funct
 - Header-only implementation
 - Thorough testing:
   - Tested with popular [Apple Clang](https://opensource.apple.com/projects/llvm-clang/), [Clang](https://clang.llvm.org), [Intel oneAPI DPC++/C++ Compiler](https://www.intel.com/content/www/us/en/developer/tools/oneapi/dpc-compiler.html), [GCC](https://gcc.gnu.org), and [MSVC](https://visualstudio.microsoft.com/vs/features/cplusplus/) compilers
-  - Different architectures: x86 (`amd64`, `i386`), ARM (`arm64`, `armhf`), PowerPC (`ppc64le`), z/Architecture (`s390x`), RISC-V (`riscv64`)
+  - Different architectures: x86 (`amd64`, `i386`), ARM (`armhf`, `arm64` — native testing on `macos-latest` for `arm64`), PowerPC (`ppc64le`), z/Architecture (`s390x`), RISC-V (`riscv64`)
   - Continuous integration and automated testing via GitHub Actions
 
 ## Installation
